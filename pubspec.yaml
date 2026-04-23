@@ -1,0 +1,26 @@
+name: sensor_bomb
+description: "Sensor Bomb - A local party game with motion sensor penalties."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  audioplayers: ^6.6.0
+  flutter:
+    sdk: flutter
+  sensors_plus: ^7.0.0
+  shared_preferences: ^2.5.5
+  vibration: ^3.1.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/dares.json
+    - assets/audio/

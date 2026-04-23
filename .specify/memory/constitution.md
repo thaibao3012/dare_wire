@@ -1,50 +1,37 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: 0.0.0 -> 1.0.0
+- List of modified principles:
+  - Added: I. Architecture & State
+  - Added: II. UI/UX Design
+  - Added: III. Performance
+  - Added: IV. Code Quality
+- Added sections: None
+- Removed sections: [SECTION_2_NAME], [SECTION_3_NAME]
+- Templates requiring updates (✅ updated / ⚠ pending):
+  - ✅ .specify/templates/plan-template.md (Checked)
+  - ✅ .specify/templates/spec-template.md (Checked)
+  - ✅ .specify/templates/tasks-template.md (Checked)
+- Follow-up TODOs: None
+-->
+
+# Dare Wire Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Architecture & State
+Use basic clean architecture to ensure a scalable structure. Keep state management lightweight, prioritizing `ValueNotifier` or `ChangeNotifier`. The application MUST be strictly local-first; absolutely no external API calls or backend infrastructure are permitted.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. UI/UX Design
+Apply a Minimalist design style characterized by Dark mode combined with Neon colors (specifically red and orange) to achieve extremely high contrast. The interface MUST reflect a Gen Z aesthetic, prioritizing one-handed interactions. This means utilizing large interactive buttons, soft rounded corners, and smooth, highly responsive transition animations.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Performance
+The application MUST be explicitly optimized for continuous reading of sensor data streams to ensure a fluid experience. Audio assets MUST be preloaded directly into RAM to guarantee instant playback with absolute zero latency.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
-
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
-
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
-
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IV. Code Quality
+Maintain strict modularization of widgets to promote reusability and maintainability. The game logic (including the game loop, timers, and sensor stream processing) MUST be strictly separated from the UI layer.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+This Constitution supersedes all other practices. Any new PRs or changes must verify compliance with these development principles.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-04-22 | **Last Amended**: 2026-04-22

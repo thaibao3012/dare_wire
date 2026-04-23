@@ -1,0 +1,292 @@
+import 'package:flutter/material.dart';
+import 'package:vibration/vibration.dart';
+import '../../core/theme/app_theme.dart';
+import '../../domain/models/settings_model.dart';
+
+/// Minimalist Settings bottom sheet with dark/light toggle, timer config,
+/// and sensor sensitivity slider.
+///
+/// Styled per Constitution's UI/UX Design principle: dark surface, neon
+/// accents, soft rounded corners, one-handed interaction.
+class SettingsBottomSheet extends StatefulWidget {
+  final SettingsModel settings;
+  final ValueChanged<SettingsModel> onSettingsChanged;
+
+  const SettingsBottomSheet({
+    super.key,
+    required this.settings,
+    required this.onSettingsChanged,
+  });
+
+  /// Opens this sheet as a modal bottom sheet.
+  static void show(
+    BuildContext context, {
+    required SettingsModel settings,
+    required ValueChanged<SettingsModel> onSettingsChanged,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => SettingsBottomSheet(
+        settings: settings,
+        onSettingsChanged: onSettingsChanged,
+      ),
+    );
+  }
+
+  @override
+  State<SettingsBottomSheet> createState() => _SettingsBottomSheetState();
+}
+
+class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
+  late SettingsModel _current;
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.settings;
+  }
+
+  void _update(SettingsModel updated) {
+    setState(() => _current = updated);
+    widget.onSettingsChanged(updated);
+  }
+
+  void _hapticTick() {
+    Vibration.vibrate(duration: 10);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = _current.isDarkMode;
+    final bg = isDark ? AppTheme.surface : AppTheme.lightSurface;
+    final textColor = isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary;
+    final secondaryText = isDark
+        ? AppTheme.textSecondary
+        : AppTheme.lightTextSecondary;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusLarge),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Drag handle
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                color: secondaryText,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+
+          // Title
+          Text(
+            'SETTINGS',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: textColor,
+              letterSpacing: 3,
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // --- Dark Mode Toggle ---
+          _buildSwitchTile(
+            icon: Icons.dark_mode_rounded,
+            label: 'Dark Mode',
+            value: _current.isDarkMode,
+            textColor: textColor,
+            onChanged: (v) => _update(_current.copyWith(isDarkMode: v)),
+          ),
+
+          const SizedBox(height: 16),
+
+          // --- Random Time Toggle ---
+          _buildSwitchTile(
+            icon: Icons.timer_rounded,
+            label: 'Random Time',
+            value: _current.isRandomTime,
+            textColor: textColor,
+            onChanged: (v) => _update(_current.copyWith(isRandomTime: v)),
+          ),
+
+          // --- Fixed Time Slider (only if random is OFF) ---
+          if (!_current.isRandomTime) ...[
+            const SizedBox(height: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  '${_current.fixedTimeSeconds}s',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.neonOrange,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SliderTheme(
+                  data: _sliderTheme(context),
+                  child: Slider(
+                    value: _current.fixedTimeSeconds.toDouble(),
+                    min: 15,
+                    max: 300,
+                    divisions: 57, // (300-15)/5 = 57 steps of 5s
+                    onChanged: (v) {
+                      _hapticTick();
+                      _update(_current.copyWith(fixedTimeSeconds: v.round()));
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '15s',
+                        style: TextStyle(color: secondaryText, fontSize: 12),
+                      ),
+                      Text(
+                        '300s',
+                        style: TextStyle(color: secondaryText, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+          const SizedBox(height: 16),
+
+          // --- Sensitivity Slider ---
+          Row(
+            children: [
+              Icon(Icons.vibration_rounded, color: AppTheme.neonRed, size: 22),
+              const SizedBox(width: 12),
+              Text(
+                'Sensitivity',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
+                ),
+              ),
+              const Spacer(),
+              // Default reset button
+              TextButton(
+                onPressed: () {
+                  _hapticTick();
+                  _update(_current.copyWith(sensitivity: 50.0));
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.neonOrange,
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+                child: const Text('DEFAULT'),
+              ),
+            ],
+          ),
+          SliderTheme(
+            data: _sliderTheme(context),
+            child: Slider(
+              value: _current.sensitivity,
+              min: 0,
+              max: 100,
+              divisions: 20, // steps of 5
+              onChanged: (v) {
+                _hapticTick();
+                _update(_current.copyWith(sensitivity: v));
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                Text(
+                  'Hard',
+                  style: TextStyle(color: secondaryText, fontSize: 12),
+                ),
+                Expanded(
+                  child: Text(
+                    '${_current.sensitivity.round()}',
+                    style: TextStyle(
+                      color: AppTheme.neonOrange,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Text(
+                  'Sensitive',
+                  style: TextStyle(color: secondaryText, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSwitchTile({
+    required IconData icon,
+    required String label,
+    required bool value,
+    required Color textColor,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: AppTheme.neonRed, size: 22),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+          ),
+        ),
+        Switch(
+          value: value,
+          activeThumbColor: AppTheme.neonRed,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+
+  SliderThemeData _sliderTheme(BuildContext context) {
+    return SliderTheme.of(context).copyWith(
+      activeTrackColor: AppTheme.neonRed,
+      inactiveTrackColor: AppTheme.neonRed.withValues(alpha: 0.2),
+      thumbColor: AppTheme.neonOrange,
+      overlayColor: AppTheme.neonRed.withValues(alpha: 0.15),
+      trackHeight: 4,
+    );
+  }
+}

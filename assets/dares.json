@@ -1,0 +1,96 @@
+[
+  {
+    "themeId": "family_friendly",
+    "themeName": "Family Friendly",
+    "type": "dare",
+    "dares": [
+      {"id": 1, "dare": "Give the person to your right a compliment."},
+      {"id": 2, "dare": "Do your best robot dance for 5 seconds."},
+      {"id": 3, "dare": "Say 'I love you' to your phone screen."},
+      {"id": 4, "dare": "Make your best animal noise."},
+      {"id": 5, "dare": "Sing the chorus of any song right now."},
+      {"id": 6, "dare": "Do 5 jumping jacks before passing the phone."},
+      {"id": 7, "dare": "Speak in an accent for the next 30 seconds."},
+      {"id": 8, "dare": "Tell everyone your most embarrassing childhood memory."},
+      {"id": 9, "dare": "Imitate a celebrity until someone guesses who it is."},
+      {"id": 10, "dare": "Let the group pick a song and you have to dance to it."},
+      {"id": 11, "dare": "Do your best impression of the person to your left."},
+      {"id": 12, "dare": "Call a family member and tell them you love them on speaker."},
+      {"id": 13, "dare": "Act out a movie scene until someone guesses the film."},
+      {"id": 14, "dare": "Let the group give you a new hairstyle with their hands."},
+      {"id": 15, "dare": "Post a selfie with the group on your social media right now."},
+      {"id": 16, "dare": "Let the person to your left write anything on your forehead."},
+      {"id": 17, "dare": "Do a dramatic reading of your last sent text message out loud."}
+    ]
+  },
+  {
+    "themeId": "icebreaker",
+    "themeName": "Icebreaker",
+    "type": "dare",
+    "dares": [
+      {"id": 1, "dare": "Share your most unpopular food opinion."},
+      {"id": 2, "dare": "Tell the group your go-to karaoke song."},
+      {"id": 3, "dare": "Wink at the person across from you and say 'Hey gorgeous.'"},
+      {"id": 4, "dare": "Name three things you and the person next to you have in common."},
+      {"id": 5, "dare": "Reveal your screen time from this week."},
+      {"id": 6, "dare": "Do your best impression of a cat stuck in a tree for 5 seconds."},
+      {"id": 7, "dare": "Share the last YouTube video you watched."},
+      {"id": 8, "dare": "Tell the group about a time you completely embarrassed yourself."},
+      {"id": 9, "dare": "Let someone in the group look at your recent emoji usage."},
+      {"id": 10, "dare": "Show the group your most-used app and explain why."},
+      {"id": 11, "dare": "Read out loud the last DM you sent to someone."},
+      {"id": 12, "dare": "Call out someone in the group by their most embarrassing nickname."},
+      {"id": 13, "dare": "Let the group scroll through your camera roll for 10 seconds."},
+      {"id": 14, "dare": "Share your most irrational fear with the group."},
+      {"id": 15, "dare": "Let the group go through your last 3 photos in your camera roll."},
+      {"id": 16, "dare": "Send a voice note to the last person you texted saying 'I miss you.'"},
+      {"id": 17, "dare": "Let someone post a story on your Instagram."}
+    ]
+  },
+  {
+    "themeId": "spicy",
+    "themeName": "Spicy",
+    "type": "dare",
+    "dares": [
+      {"id": 1, "dare": "Rate everyone in the room from 1-10 on dance skills."},
+      {"id": 2, "dare": "Whisper something in the ear of the person to your right."},
+      {"id": 3, "dare": "Lick your lips and make eye contact with someone for 3 seconds."},
+      {"id": 4, "dare": "Tell the group who you think is the worst liar here."},
+      {"id": 5, "dare": "Let the group look at your search history for 5 seconds."},
+      {"id": 6, "dare": "Text your crush 'thinking about you' right now."},
+      {"id": 7, "dare": "Reveal the last lie you told someone in this room."},
+      {"id": 8, "dare": "Do your most seductive walk across the room."},
+      {"id": 9, "dare": "Give someone in the group a nickname they have to keep all night."},
+      {"id": 10, "dare": "Let the group compose and send a text from your phone."},
+      {"id": 11, "dare": "Share the most embarrassing thing saved in your Notes app."},
+      {"id": 12, "dare": "Act out your last Google search without speaking."},
+      {"id": 13, "dare": "Swap phones with the person next to you for 30 seconds."},
+      {"id": 14, "dare": "Show the last photo you took to everyone."},
+      {"id": 15, "dare": "Let the group read your last 5 messages out loud."},
+      {"id": 16, "dare": "Call your most recent contact and sing Happy Birthday to them."},
+      {"id": 17, "dare": "Post whatever the group decides on your social media."}
+    ]
+  },
+  {
+    "themeId": "rapid_fire_mix",
+    "themeName": "Rapid Fire 🔥",
+    "type": "category",
+    "dares": [
+      {"id": 1, "dare": "Name a country in Asia."},
+      {"id": 2, "dare": "Name a type of pasta."},
+      {"id": 3, "dare": "Name an animal that lives underwater."},
+      {"id": 4, "dare": "Name a famous cartoon character."},
+      {"id": 5, "dare": "Name a car brand."},
+      {"id": 6, "dare": "Name a fruit that is red."},
+      {"id": 7, "dare": "Name a city in Europe."},
+      {"id": 8, "dare": "Name a musical instrument."},
+      {"id": 9, "dare": "Name a superhero."},
+      {"id": 10, "dare": "Name a sport played with a ball."},
+      {"id": 11, "dare": "Name a planet in our solar system."},
+      {"id": 12, "dare": "Name a type of dance."},
+      {"id": 13, "dare": "Name a fast food chain."},
+      {"id": 14, "dare": "Name a dog breed."},
+      {"id": 15, "dare": "Name a movie from the 2000s."}
+    ]
+  }
+]
