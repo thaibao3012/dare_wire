@@ -1,0 +1,6 @@
+[
+  {"themeId": "family_friendly", "themeName": "Familiar", "type": "dare", "file": "family_friendly.json"},
+  {"themeId": "icebreaker", "themeName": "Rompehielos", "type": "dare", "file": "icebreaker.json"},
+  {"themeId": "spicy", "themeName": "Picante", "type": "dare", "file": "spicy.json"},
+  {"themeId": "rapid_fire_mix", "themeName": "Fuego Rápido 🔥", "type": "category", "file": "rapid_fire_mix.json"}
+]

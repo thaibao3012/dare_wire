@@ -3,13 +3,14 @@ import 'dart:math';
 import 'package:flutter/services.dart' show rootBundle;
 import '../../domain/models/dare.dart';
 
-/// Loads pack metadata from assets/packs/index.json and lazy-loads
+/// Loads pack metadata from `assets/packs/{lang}/index.json` and lazy-loads
 /// individual pack dare files on demand.
 ///
-/// Architecture: Manifest Pattern
-///   - loadIndex()      → reads index.json → populates themeNames/Types
-///   - loadPackDares(id) → reads `<id>.json`  → populates _themes[id]
-///   - setActiveTheme()  → switches active pool (must load first)
+/// Architecture: Manifest Pattern with Locale Routing
+///   - setLanguage(lang) → sets locale, clears cache
+///   - loadIndex()        → reads `{lang}/index.json` → populates themeNames/Types
+///   - loadPackDares(id)  → reads `{lang}/<id>.json`  → populates _themes[id]
+///   - setActiveTheme()   → switches active pool (must load first)
 class DareRepository {
   /// All themes: themeId → list of dares (populated lazily).
   final Map<String, List<Dare>> _themes = {};
@@ -30,14 +31,40 @@ class DareRepository {
   List<Dare> _activeThemeDares = [];
 
   String _activeThemeId = '';
+
+  /// Current language code for locale-routed asset loading.
+  String _currentLang = 'en';
+
   final Random _random = Random();
+
+  /// Sets the active language and clears all cached data so that
+  /// the next [loadIndex] and [loadPackDares] calls fetch from
+  /// the correct locale subdirectory.
+  void setLanguage(String langCode) {
+    if (_currentLang == langCode) return;
+    _currentLang = langCode;
+    // Invalidate all cached data — forces full reload for new locale
+    _themes.clear();
+    _themeNames.clear();
+    _themeTypes.clear();
+    _packFiles.clear();
+    _remainingDares = [];
+    _activeThemeDares = [];
+    _activeThemeId = '';
+  }
+
+  /// The current language code.
+  String get currentLang => _currentLang;
 
   /// Loads pack metadata from the index manifest.
   ///
   /// This is lightweight — only reads themeId, themeName, type, and
   /// the filename pointer. No dare content is loaded here.
+  /// Reads from `assets/packs/{_currentLang}/index.json`.
   Future<void> loadIndex() async {
-    final jsonString = await rootBundle.loadString('assets/packs/index.json');
+    final jsonString = await rootBundle.loadString(
+      'assets/packs/$_currentLang/index.json',
+    );
     final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
 
     _themeNames.clear();
@@ -55,9 +82,9 @@ class DareRepository {
 
   /// Lazy-loads the dare content for a specific pack.
   ///
-  /// Reads `assets/packs/<filename>` and parses the JSON array into
-  /// [Dare] objects. Subsequent calls for the same themeId are no-ops
-  /// (cached in [_themes]).
+  /// Reads `assets/packs/{_currentLang}/<filename>` and parses the
+  /// JSON array into [Dare] objects. Subsequent calls for the same
+  /// themeId are no-ops (cached in [_themes]).
   Future<void> loadPackDares(String themeId) async {
     // Already loaded — skip
     if (_themes.containsKey(themeId)) return;
@@ -67,7 +94,9 @@ class DareRepository {
       throw ArgumentError('Unknown themeId: $themeId (not in index)');
     }
 
-    final jsonString = await rootBundle.loadString('assets/packs/$filename');
+    final jsonString = await rootBundle.loadString(
+      'assets/packs/$_currentLang/$filename',
+    );
     final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
 
     _themes[themeId] = jsonList

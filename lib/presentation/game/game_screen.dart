@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/game_session.dart';
@@ -119,7 +120,7 @@ class GameScreenState extends State<GameScreen> {
 
                       // Swipe hint or locked indicator
                       Text(
-                        widget.isCategory ? '' : '⬆ SWIPE HARD ⬆',
+                        widget.isCategory ? '' : 'swipe_hard'.tr(),
                         style: TextStyle(
                           color: widget.isCategory
                               ? AppTheme.neonOrange

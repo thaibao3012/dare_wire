@@ -437,6 +437,38 @@ description: "Task list for Sensor Bomb Game feature implementation"
 
 ---
 
+## Phase 29: Internationalization (i18n) with easy_localization [US24]
+
+**Goal**: Support English (en-US), Vietnamese (vi-VN), and Spanish (es-ES) for both UI strings and data packs. UI strings use `easy_localization` `.tr()`. Data packs are locale-routed: `assets/packs/{lang}/index.json`. A Language Switcher in Settings enables runtime locale changes.
+
+**String Inventory** (all hardcoded strings to extract):
+- **HomeScreen**: 'DAREWIRE', 'Choose dare packs:', 'SEE ALL PACKS →', 'START GAME', 'Cách Chơi' (How To Play title), 'Chọn Bộ Thẻ', 'Đọc To', 'Chuyền Tay', 'BÙM!', all rule descriptions
+- **SettingsBottomSheet**: 'SETTINGS', 'Dark Mode', 'Random Time', 'DEFAULT', 'Sensitivity', 'Hard', 'Sensitive'
+- **GameScreen**: '⬆ SWIPE HARD ⬆'
+- **ExplosionScreen**: 'BOOM!', "You're holding the bomb 😵", 'PLAY AGAIN'
+- **AllPacksScreen**: 'ALL PACKS', 'ACTION DARES', 'RAPID FIRE', all pack taglines
+
+### Implementation for User Story 24
+
+- [x] T120 [US24] Add `easy_localization` dependency: Run `flutter pub add easy_localization` in the project root. Verify it appears in `pubspec.yaml` dependencies.
+- [x] T121 [P] [US24] Create `assets/translations/en-US.json`: All UI strings as key-value pairs. Keys should be snake_case.
+- [x] T122 [P] [US24] Create `assets/translations/vi-VN.json`: Vietnamese translations for all keys from T121.
+- [x] T123 [P] [US24] Create `assets/translations/es-ES.json`: Spanish translations for all keys from T121.
+- [x] T124 [US24] Restructure `assets/packs/` into locale subdirectories: en/, vi/, es/ with localized index.json and pack files.
+- [x] T125 [US24] Update `pubspec.yaml` assets: Add `- assets/translations/` to the flutter assets section. Run `flutter pub get`.
+- [x] T126 [US24] Wrap root app with EasyLocalization in `lib/main.dart`: ensureInitialized, supportedLocales, fallbackLocale, localizationsDelegates.
+- [x] T127 [US24] Refactor `lib/data/repositories/dare_repository.dart` to accept locale: setLanguage(), locale-routed loadIndex/loadPackDares paths.
+- [x] T128 [US24] Update `lib/main.dart` to pass locale to DareRepository: _handleLocaleChanged callback, setLanguage + reload flow.
+- [x] T129 [US24] Replace all hardcoded strings in `lib/presentation/home/home_screen.dart` with `.tr()` calls. Added onLocaleChanged parameter.
+- [x] T130 [US24] Replace all hardcoded strings in `lib/presentation/settings/settings_bottom_sheet.dart`. Added Language Switcher DropdownButton with 3 locales.
+- [x] T131 [US24] Replace all hardcoded strings in `lib/presentation/game/game_screen.dart` and `lib/presentation/game/explosion_screen.dart`.
+- [x] T132 [US24] Replace all hardcoded strings in `lib/presentation/home/all_packs_screen.dart`. Refactored _PackMeta to _PackColors with dynamic tagline lookup.
+- [x] T133 [US24] Verify: `flutter analyze` zero issues, `dart format` clean.
+
+**Checkpoint**: Full i18n — 3 locales, locale-aware pack loading, runtime language switching in Settings.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/settings_model.dart';
@@ -26,6 +27,9 @@ class HomeScreen extends StatefulWidget {
   /// Theme types: themeId → "dare" or "category".
   final Map<String, String> themeTypes;
 
+  /// Callback to change the app locale (from Settings).
+  final ValueChanged<Locale>? onLocaleChanged;
+
   const HomeScreen({
     super.key,
     required this.onStartGame,
@@ -33,6 +37,7 @@ class HomeScreen extends StatefulWidget {
     required this.onSettingsChanged,
     this.themeNames = const {},
     this.themeTypes = const {},
+    this.onLocaleChanged,
   });
 
   @override
@@ -111,8 +116,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     shaderCallback: (bounds) => const LinearGradient(
                       colors: [AppTheme.neonRed, AppTheme.neonOrange],
                     ).createShader(bounds),
-                    child: const Text(
-                      'DAREWIRE',
+                    child: Text(
+                      'app_title'.tr(),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -130,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       context,
                       settings: widget.settings,
                       onSettingsChanged: widget.onSettingsChanged,
+                      onLocaleChanged: widget.onLocaleChanged,
                     ),
                   ),
                 ],
@@ -173,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
-                  'Choose dare packs:',
+                  'choose_packs'.tr(),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -230,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
                 child: Text(
-                  'SEE ALL PACKS →',
+                  'see_all_packs'.tr(),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -252,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 60,
                 child: ElevatedButton(
                   onPressed: widget.onStartGame,
-                  child: const Text('START GAME'),
+                  child: Text('start_game'.tr()),
                 ),
               ),
             ),
@@ -311,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Title
               Text(
-                'Cách Chơi',
+                'how_to_play'.tr(),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -324,35 +330,32 @@ class _HomeScreenState extends State<HomeScreen> {
               // Rule steps
               _buildRuleStep(
                 icon: Icons.touch_app,
-                title: 'Chọn Bộ Thẻ',
-                description: 'Lướt chọn chủ đề bạn muốn chơi và bấm Bắt Đầu.',
+                title: 'rule1_title'.tr(),
+                description: 'rule1_desc'.tr(),
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),
               const SizedBox(height: 14),
               _buildRuleStep(
                 icon: Icons.record_voice_over,
-                title: 'Đọc To',
-                description:
-                    'Làm theo thử thách hoặc trả lời nhanh câu hỏi trên màn hình.',
+                title: 'rule2_title'.tr(),
+                description: 'rule2_desc'.tr(),
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),
               const SizedBox(height: 14),
               _buildRuleStep(
                 icon: Icons.vibration,
-                title: 'Chuyền Tay',
-                description:
-                    'Nhanh chóng chuyền điện thoại cho người bên cạnh thật nhẹ nhàng.',
+                title: 'rule3_title'.tr(),
+                description: 'rule3_desc'.tr(),
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),
               const SizedBox(height: 14),
               _buildRuleStep(
                 icon: Icons.local_fire_department,
-                title: 'BÙM!',
-                description:
-                    'Ai làm rung mạnh điện thoại hoặc hết giờ, người đó chịu phạt!',
+                title: 'rule4_title'.tr(),
+                description: 'rule4_desc'.tr(),
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),

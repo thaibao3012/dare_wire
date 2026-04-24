@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'core/theme/app_theme.dart';
@@ -12,11 +13,23 @@ import 'presentation/home/home_screen.dart';
 import 'presentation/game/game_screen.dart';
 import 'presentation/game/explosion_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
   // Keep the screen awake during gameplay (per Assumptions in spec).
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  runApp(const SensorBombApp());
+  runApp(
+    EasyLocalization(
+      supportedLocales: const [
+        Locale('en', 'US'),
+        Locale('vi', 'VN'),
+        Locale('es', 'ES'),
+      ],
+      fallbackLocale: const Locale('en', 'US'),
+      path: 'assets/translations',
+      child: const SensorBombApp(),
+    ),
+  );
 }
 
 class SensorBombApp extends StatefulWidget {
@@ -47,6 +60,9 @@ class _SensorBombAppState extends State<SensorBombApp> {
           title: 'Sensor Bomb',
           debugShowCheckedModeBanner: false,
           theme: settings.isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme,
+          localizationsDelegates: context.localizationDelegates,
+          supportedLocales: context.supportedLocales,
+          locale: context.locale,
           home: GameFlow(settingsNotifier: _settingsNotifier),
         );
       },
@@ -77,6 +93,7 @@ class _GameFlowState extends State<GameFlow> {
   late final GameController _controller;
 
   bool _isLoading = true;
+  bool _isInitialized = false;
   final GlobalKey<GameScreenState> _gameScreenKey =
       GlobalKey<GameScreenState>();
 
@@ -97,10 +114,22 @@ class _GameFlowState extends State<GameFlow> {
     );
     _controller.onExplode = _handleExplosion;
     _controller.onTick = _handleTick;
-    _initializeApp();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isInitialized) {
+      _isInitialized = true;
+      _initializeApp();
+    }
   }
 
   Future<void> _initializeApp() async {
+    // Set locale from EasyLocalization — safe here because
+    // didChangeDependencies() runs after the context is fully available.
+    final langCode = context.locale.languageCode;
+    _dareRepository.setLanguage(langCode);
     await _dareRepository.loadIndex();
     await _avService.initialize();
 
@@ -109,6 +138,15 @@ class _GameFlowState extends State<GameFlow> {
     widget.settingsNotifier.value = loaded;
 
     setState(() => _isLoading = false);
+  }
+
+  /// Called when the user changes language in Settings.
+  /// Reloads the index from the new locale subdirectory.
+  Future<void> _handleLocaleChanged(Locale newLocale) async {
+    context.setLocale(newLocale);
+    _dareRepository.setLanguage(newLocale.languageCode);
+    await _dareRepository.loadIndex();
+    setState(() {});
   }
 
   /// Calculates the interval (in ticks of 100ms) between AV pulses.
@@ -215,6 +253,7 @@ class _GameFlowState extends State<GameFlow> {
             onSettingsChanged: _handleSettingsChanged,
             themeNames: _dareRepository.themeNames,
             themeTypes: _dareRepository.themeTypes,
+            onLocaleChanged: _handleLocaleChanged,
           ),
           _Screen.game => GameScreen(
             key: _gameScreenKey,

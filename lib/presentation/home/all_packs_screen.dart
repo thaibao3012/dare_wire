@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -21,29 +22,25 @@ class AllPacksScreen extends StatelessWidget {
   });
 
   // Mirror of pack visuals — keeps AllPacksScreen self-contained
-  static const Map<String, _PackMeta> _packMeta = {
-    'family_friendly': _PackMeta(
-      tagline: 'Fun for everyone',
+  static const Map<String, _PackColors> _packColors = {
+    'family_friendly': _PackColors(
       colors: [Color(0xFF00C853), Color(0xFF69F0AE)],
     ),
-    'icebreaker': _PackMeta(
-      tagline: 'Break the ice',
-      colors: [Color(0xFF2979FF), Color(0xFF82B1FF)],
-    ),
-    'spicy': _PackMeta(
-      tagline: 'Turn up the heat',
-      colors: [Color(0xFFFF3D00), Color(0xFFFF9E80)],
-    ),
-    'rapid_fire_mix': _PackMeta(
-      tagline: 'List as many as you can',
+    'icebreaker': _PackColors(colors: [Color(0xFF2979FF), Color(0xFF82B1FF)]),
+    'spicy': _PackColors(colors: [Color(0xFFFF3D00), Color(0xFFFF9E80)]),
+    'rapid_fire_mix': _PackColors(
       colors: [Color(0xFF7C4DFF), Color(0xFF448AFF)],
     ),
   };
 
-  static const _defaultMeta = _PackMeta(
-    tagline: 'Ready to play',
+  static const _defaultColors = _PackColors(
     colors: [AppTheme.neonRed, AppTheme.neonOrange],
   );
+
+  /// Returns the localized tagline for a given theme key.
+  static String _taglineFor(String key) {
+    return 'tagline_$key'.tr();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +75,7 @@ class AllPacksScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'ALL PACKS',
+          'all_packs'.tr(),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
@@ -93,7 +90,7 @@ class AllPacksScreen extends StatelessWidget {
           // --- ACTION DARES section ---
           if (dareKeys.isNotEmpty) ...[
             _buildSectionHeader(
-              'ACTION DARES',
+              'action_dares'.tr(),
               AppTheme.neonOrange,
               subtextColor,
             ),
@@ -113,7 +110,7 @@ class AllPacksScreen extends StatelessWidget {
           // --- RAPID FIRE section ---
           if (categoryKeys.isNotEmpty) ...[
             _buildSectionHeader(
-              'RAPID FIRE',
+              'rapid_fire'.tr(),
               const Color(0xFF7C4DFF),
               subtextColor,
             ),
@@ -174,7 +171,8 @@ class AllPacksScreen extends StatelessWidget {
     required Color subtextColor,
     required BuildContext context,
   }) {
-    final meta = _packMeta[key] ?? _defaultMeta;
+    final colors = _packColors[key] ?? _defaultColors;
+    final tagline = _taglineFor(key);
     final name = themeNames[key] ?? key;
     final isSelected = key == selectedThemeId;
 
@@ -197,7 +195,7 @@ class AllPacksScreen extends StatelessWidget {
                   : Colors.black.withValues(alpha: isSelected ? 0.06 : 0.02),
               border: isSelected
                   ? Border.all(
-                      color: meta.colors.first.withValues(alpha: 0.5),
+                      color: colors.colors.first.withValues(alpha: 0.5),
                       width: 1.5,
                     )
                   : null,
@@ -211,7 +209,7 @@ class AllPacksScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: meta.colors,
+                      colors: colors.colors,
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -244,7 +242,7 @@ class AllPacksScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        meta.tagline,
+                        tagline,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -259,7 +257,7 @@ class AllPacksScreen extends StatelessWidget {
                 if (isSelected)
                   Icon(
                     Icons.check_circle_rounded,
-                    color: meta.colors.first,
+                    color: colors.colors.first,
                     size: 22,
                   ),
               ],
@@ -271,9 +269,8 @@ class AllPacksScreen extends StatelessWidget {
   }
 }
 
-class _PackMeta {
-  final String tagline;
+class _PackColors {
   final List<Color> colors;
 
-  const _PackMeta({required this.tagline, required this.colors});
+  const _PackColors({required this.colors});
 }

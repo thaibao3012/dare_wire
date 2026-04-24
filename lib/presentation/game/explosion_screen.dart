@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -73,8 +74,8 @@ class _ExplosionScreenState extends State<ExplosionScreen>
                   shaderCallback: (bounds) => const LinearGradient(
                     colors: [AppTheme.explosionRed, AppTheme.neonOrange],
                   ).createShader(bounds),
-                  child: const Text(
-                    'BOOM!',
+                  child: Text(
+                    'boom'.tr(),
                     style: TextStyle(
                       fontSize: 56,
                       fontWeight: FontWeight.w900,
@@ -84,9 +85,12 @@ class _ExplosionScreenState extends State<ExplosionScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'You\'re holding the bomb 😵',
-                  style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
+                Text(
+                  'boom_subtitle'.tr(),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 64),
 
@@ -96,7 +100,7 @@ class _ExplosionScreenState extends State<ExplosionScreen>
                   height: 64,
                   child: ElevatedButton(
                     onPressed: widget.onRestart,
-                    child: const Text('PLAY AGAIN'),
+                    child: Text('play_again'.tr()),
                   ),
                 ),
               ],

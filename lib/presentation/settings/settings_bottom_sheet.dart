@@ -1,10 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/settings_model.dart';
 
 /// Minimalist Settings bottom sheet with dark/light toggle, timer config,
-/// and sensor sensitivity slider.
+/// sensor sensitivity slider, and language switcher.
 ///
 /// Styled per Constitution's UI/UX Design principle: dark surface, neon
 /// accents, soft rounded corners, one-handed interaction.
@@ -12,10 +13,14 @@ class SettingsBottomSheet extends StatefulWidget {
   final SettingsModel settings;
   final ValueChanged<SettingsModel> onSettingsChanged;
 
+  /// Callback to change the app locale.
+  final ValueChanged<Locale>? onLocaleChanged;
+
   const SettingsBottomSheet({
     super.key,
     required this.settings,
     required this.onSettingsChanged,
+    this.onLocaleChanged,
   });
 
   /// Opens this sheet as a modal bottom sheet.
@@ -23,6 +28,7 @@ class SettingsBottomSheet extends StatefulWidget {
     BuildContext context, {
     required SettingsModel settings,
     required ValueChanged<SettingsModel> onSettingsChanged,
+    ValueChanged<Locale>? onLocaleChanged,
   }) {
     showModalBottomSheet(
       context: context,
@@ -31,6 +37,7 @@ class SettingsBottomSheet extends StatefulWidget {
       builder: (_) => SettingsBottomSheet(
         settings: settings,
         onSettingsChanged: onSettingsChanged,
+        onLocaleChanged: onLocaleChanged,
       ),
     );
   }
@@ -41,6 +48,13 @@ class SettingsBottomSheet extends StatefulWidget {
 
 class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
   late SettingsModel _current;
+
+  /// Supported locales with display labels.
+  static const _localeOptions = [
+    (locale: Locale('en', 'US'), label: 'English'),
+    (locale: Locale('vi', 'VN'), label: 'Tiếng Việt'),
+    (locale: Locale('es', 'ES'), label: 'Español'),
+  ];
 
   @override
   void initState() {
@@ -93,7 +107,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
 
           // Title
           Text(
-            'SETTINGS',
+            'settings'.tr(),
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w900,
@@ -106,7 +120,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
           // --- Dark Mode Toggle ---
           _buildSwitchTile(
             icon: Icons.dark_mode_rounded,
-            label: 'Dark Mode',
+            label: 'dark_mode'.tr(),
             value: _current.isDarkMode,
             textColor: textColor,
             onChanged: (v) => _update(_current.copyWith(isDarkMode: v)),
@@ -117,7 +131,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
           // --- Random Time Toggle ---
           _buildSwitchTile(
             icon: Icons.timer_rounded,
-            label: 'Random Time',
+            label: 'random_time'.tr(),
             value: _current.isRandomTime,
             textColor: textColor,
             onChanged: (v) => _update(_current.copyWith(isRandomTime: v)),
@@ -179,7 +193,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
               Icon(Icons.vibration_rounded, color: AppTheme.neonRed, size: 22),
               const SizedBox(width: 12),
               Text(
-                'Sensitivity',
+                'sensitivity'.tr(),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -201,7 +215,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                     letterSpacing: 1,
                   ),
                 ),
-                child: const Text('DEFAULT'),
+                child: Text('default_btn'.tr()),
               ),
             ],
           ),
@@ -223,7 +237,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
             child: Row(
               children: [
                 Text(
-                  'Hard',
+                  'hard'.tr(),
                   style: TextStyle(color: secondaryText, fontSize: 12),
                 ),
                 Expanded(
@@ -238,15 +252,65 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                   ),
                 ),
                 Text(
-                  'Sensitive',
+                  'sensitive'.tr(),
                   style: TextStyle(color: secondaryText, fontSize: 12),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
+
+          // --- Language Switcher ---
+          _buildLanguageSwitcher(textColor, secondaryText),
+
+          const SizedBox(height: 16),
         ],
       ),
+    );
+  }
+
+  /// Builds the language picker row.
+  Widget _buildLanguageSwitcher(Color textColor, Color secondaryText) {
+    final currentLocale = context.locale;
+
+    return Row(
+      children: [
+        Icon(Icons.language_rounded, color: AppTheme.neonRed, size: 22),
+        const SizedBox(width: 12),
+        Text(
+          'language'.tr(),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: textColor,
+          ),
+        ),
+        const Spacer(),
+        DropdownButton<Locale>(
+          value: currentLocale,
+          dropdownColor: _current.isDarkMode
+              ? AppTheme.surface
+              : AppTheme.lightSurface,
+          underline: const SizedBox.shrink(),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.neonOrange,
+          ),
+          items: _localeOptions.map((opt) {
+            return DropdownMenuItem<Locale>(
+              value: opt.locale,
+              child: Text(opt.label),
+            );
+          }).toList(),
+          onChanged: (newLocale) {
+            if (newLocale != null && newLocale != currentLocale) {
+              widget.onLocaleChanged?.call(newLocale);
+              Navigator.pop(context); // Close the bottom sheet
+            }
+          },
+        ),
+      ],
     );
   }
 
