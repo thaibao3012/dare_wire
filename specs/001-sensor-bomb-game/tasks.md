@@ -340,6 +340,51 @@ description: "Task list for Sensor Bomb Game feature implementation"
 
 ---
 
+## Phase 23: Ultra-Minimalist Pill Selection Refactor [US18]
+
+**Goal**: Replace the entire 3D Cover Flow carousel, nav arrows, page dots, and card system with a simple horizontal `Wrap` of pill-shaped selectors. Only the pack name is displayed. Selected pill gets a vibrant neon background; unselected pills are transparent with subtle border. Massive code reduction.
+
+### Implementation for User Story 18
+
+- [x] T093 [US18] Rewrite `lib/presentation/home/home_screen.dart`: (1) Remove `PageController`, `_pageController`, `_currentPage`, `_onPageChanged()`, `_goToPage()`, `_hapticTick()`, `_syncCarouselToSelection()`, `_buildPackCard()`, `_buildNavArrow()`, `_PackVisual` class, and all `_packVisuals`/`_defaultPack` constants. (2) Remove `dart:ui` and `vibration` imports (no longer needed). (3) Remove `didUpdateWidget` and `dispose` overrides (no PageController to manage). (4) Convert from `StatefulWidget` to `StatelessWidget` since all state is now driven by `widget.settings.selectedThemeId` — no local `_currentPage` needed. (5) Build the body as a simple `Column` inside a `SingleChildScrollView` wrapped in a `SafeArea`: bomb emoji (fontSize 56), "SENSOR BOMB" ShaderMask title, subtitle, `SizedBox(height: 32)`, "CHOOSE YOUR PACK" label, `SizedBox(height: 12)`, a `Wrap` of pills, "See All Packs" button, and "START GAME" button. (6) For the pill `Wrap`: iterate `widget.themeNames.entries`. For each entry, create an `InkWell`→`AnimatedContainer` pill with `borderRadius: 20`, `padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8)`. If selected: `background = neonRed`, `textColor = white`, `border = none`. If unselected: `background = transparent`, `textColor = secondaryText`, `border = Border.all(color: secondaryText.withOpacity(0.2))`. On tap: call `onSettingsChanged(settings.copyWith(selectedThemeId: key))`. (7) Keep the settings gear icon as a `Positioned` widget in an outer `Stack`. (8) Keep the "See All Packs" `TextButton` with `Navigator.push` to `AllPacksScreen`, passing `onPackSelected` callback.
+- [x] T094 [US18] Verify AllPacksScreen sync still works in `lib/presentation/home/home_screen.dart`: Since the pill selection is purely driven by `widget.settings.selectedThemeId` (no local index state), returning from AllPacksScreen with a new selection will automatically highlight the correct pill on rebuild — no `didUpdateWidget` or `_syncCarouselToSelection` needed.
+- [x] T095 [US18] Verify: `flutter analyze` zero issues, `dart format` clean.
+- [x] T096 [US18] Functional test: (1) Pills render horizontally, wrap to next line if needed. (2) Tapping a pill selects it (neon bg) and deselects others. (3) "See All Packs" → AllPacksScreen → select → pop → correct pill highlighted. (4) "START GAME" works. (5) Settings gear accessible.
+
+**Checkpoint**: HomeScreen is ultra-minimalist — pills only, no carousel, no cards, no arrows, no dots. Clean and professional.
+
+---
+
+## Phase 24: Horizontal Scrolling Pills with Stable Sizing [US19]
+
+**Goal**: Replace the `Wrap` widget with a fixed-height horizontal `ListView` so pills stay on one line and scroll horizontally. Ensure selected/unselected pills have identical dimensions (only color changes) to prevent layout jumps. Convert back to `StatefulWidget` to manage a `ScrollController` for auto-scrolling to the selected pill on return from AllPacksScreen.
+
+### Implementation for User Story 19
+
+- [x] T097 [US19] Refactor pill layout in `lib/presentation/home/home_screen.dart`: (1) Convert `HomeScreen` back to a `StatefulWidget` to manage a `ScrollController`. (2) Replace the `Wrap` widget with a `SizedBox(height: 44)` containing a `ListView.builder` with `scrollDirection: Axis.horizontal`, `itemCount: themeNames.length`, `padding: EdgeInsets.symmetric(horizontal: 24)`. (3) Each item is a `GestureDetector` → `AnimatedContainer` with `duration: 200ms`, `margin: EdgeInsets.only(right: 8)`, `padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8)`, `borderRadius: 20`. (4) Selected pill: `color: AppTheme.neonRed`, `border: null`, `text: white, w700`. (5) Unselected pill: `color: transparent`, `border: Border.all(secondaryText.withOpacity(0.2))`, `text: primary, w500`. (6) **Critical**: Both selected and unselected pills MUST have identical `padding`, `margin`, and `height` — only `color`, `border`, and `text style` change. No scale transforms.
+- [x] T098 [US19] Implement auto-scroll in `lib/presentation/home/home_screen.dart`: (1) In `didUpdateWidget`, if `selectedThemeId` changed, calculate the approximate scroll offset (index × estimated item width ~120) and call `_scrollController.animateTo(offset, duration: 300ms, curve: easeOut)`. (2) Clamp the offset to `_scrollController.position.maxScrollExtent` to avoid overscroll. (3) Dispose `_scrollController` in `dispose()`.
+- [x] T099 [US19] Verify: `flutter analyze` zero issues, `dart format` clean.
+- [x] T100 [US19] Functional test: (1) Pills render on ONE horizontal line, scrollable left/right. (2) No layout jump when tapping pills — size stays constant. (3) "See All Packs" → select different pack → pop → pill list auto-scrolls to show selected pill. (4) First pill has left padding (not edge-stuck).
+
+**Checkpoint**: Horizontal pill selection is smooth, single-line, scrollable, with stable sizing and auto-scroll on external selection.
+
+---
+
+## Phase 25: "How to Play" Info Button & Bottom Sheet [US20]
+
+**Goal**: Add a minimalist info button (top-left, balancing the settings gear on top-right) that opens a `showModalBottomSheet` with game rules in Vietnamese. Clean, modular, no external dependencies.
+
+### Implementation for User Story 20
+
+- [x] T101 [US20] Add info button in `lib/presentation/home/home_screen.dart`: (1) Inside the existing `Stack` (alongside the settings `Positioned`), add a new `Positioned(top: 8, left: 8)` containing an `IconButton` with `Icons.help_outline_rounded`, size 28. (2) Color: adaptive — `isDark ? Colors.white70 : Colors.black54` (matches settings button). (3) `onPressed`: call `_showHowToPlay(context, isDark)`.
+- [x] T102 [US20] Implement `_showHowToPlay` method in `lib/presentation/home/home_screen.dart`: (1) Call `showModalBottomSheet` with `isScrollControlled: true`, `backgroundColor: transparent`, `shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(32)))`. (2) Builder returns a `Container` with: top drag handle (centered gray bar, 40×4, borderRadius 2), title "Cách Chơi" (fontSize 22, w800, centered), and 4 rule items. (3) Each rule item is a `Padding` → `Row` with: a `CircleAvatar(radius: 20)` containing the step icon (neon gradient bg), a `SizedBox(width: 14)`, and an `Expanded` → `Column(crossAxisAlignment: start)` with title (fontSize 14, w700) and description (fontSize 12, w400, secondaryText color). (4) Steps: ① `Icons.touch_app` / "Chọn Bộ Thẻ" / "Lướt chọn chủ đề bạn muốn chơi và bấm Bắt Đầu.", ② `Icons.record_voice_over` / "Đọc To" / "Làm theo thử thách hoặc trả lời nhanh câu hỏi trên màn hình.", ③ `Icons.vibration` / "Chuyền Tay" / "Nhanh chóng chuyền điện thoại cho người bên cạnh thật nhẹ nhàng.", ④ `Icons.local_fire_department` / "BÙM!" / "Ai làm rung mạnh điện thoại hoặc hết giờ, người đó chịu phạt!". (5) Background color: `isDark ? Color(0xFF1A1A1A) : Colors.white`. (6) Bottom padding: `MediaQuery.of(context).padding.bottom + 24`.
+- [x] T103 [US20] Verify: `flutter analyze` zero issues, `dart format` clean.
+- [x] T104 [US20] Functional test: (1) Info button visible top-left, tappable. (2) Bottom sheet opens with smooth animation, rounded corners. (3) All 4 steps display correctly with icons and Vietnamese text. (4) Sheet dismissible by drag-down or tapping outside. (5) Works in both dark and light mode.
+
+**Checkpoint**: "How to Play" bottom sheet is functional, minimalist, and visually balanced with the settings button.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
