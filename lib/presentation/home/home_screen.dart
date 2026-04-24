@@ -4,12 +4,17 @@ import '../../domain/models/settings_model.dart';
 import '../settings/settings_bottom_sheet.dart';
 import 'all_packs_screen.dart';
 
-/// Ultra-minimalist HomeScreen with horizontal scrolling pill selection.
+/// HomeScreen with layout matching the design mockup:
 ///
-/// Packs are displayed as pill chips in a single horizontal [ListView].
-/// Selected pill gets a vibrant neon background; unselected pills show
-/// only a subtle border. All pills have identical dimensions — only
-/// color/border/fontWeight change on selection (zero layout shift).
+/// ┌──────────────────────────┐
+/// │ ❓    DAREWIRE    ⚙️     │  ← header row
+/// │                          │
+/// │      ● 💣 (hero) ●      │  ← Expanded (flex: 5)
+/// │                          │
+/// │  [pill] [pill] [pill] →  │  ← Expanded (flex: 3)
+/// │  XEM TẤT CẢ BỘ CÂU HỎI │
+/// │ ████ START GAME █████████│
+/// └──────────────────────────┘
 class HomeScreen extends StatefulWidget {
   final VoidCallback onStartGame;
   final SettingsModel settings;
@@ -43,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Auto-scroll to the selected pill when selection changes externally
     if (widget.settings.selectedThemeId != oldWidget.settings.selectedThemeId) {
       _scrollToSelectedPill();
     }
@@ -55,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final index = keys.indexOf(widget.settings.selectedThemeId);
     if (index < 0) return;
 
-    // Wait for the frame to finish so ScrollController has dimensions
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
 
@@ -86,184 +89,184 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            // Main content
-            Center(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 48),
+            // ═══════════════════════════════════════
+            // HEADER ROW: ❓  DAREWIRE  ⚙️
+            // ═══════════════════════════════════════
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Info button (left)
+                  IconButton(
+                    icon: const Icon(Icons.help_outline_rounded, size: 26),
+                    color: isDark ? Colors.white54 : Colors.black45,
+                    onPressed: () => _showHowToPlay(context, isDark),
+                  ),
 
-                      // App logo
-                      const Text('💣', style: TextStyle(fontSize: 56)),
-                      const SizedBox(height: 8),
-
-                      // App title — neon gradient
-                      ShaderMask(
-                        shaderCallback: (bounds) => const LinearGradient(
-                          colors: [AppTheme.neonRed, AppTheme.neonOrange],
-                        ).createShader(bounds),
-                        child: const Text(
-                          'SENSOR BOMB',
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 4,
-                          ),
-                        ),
+                  // App title — neon gradient (center)
+                  ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: [AppTheme.neonRed, AppTheme.neonOrange],
+                    ).createShader(bounds),
+                    child: const Text(
+                      'DAREWIRE',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 3,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Handle with care... or don\'t.',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: secondaryText,
-                          letterSpacing: 1.2,
-                        ),
+                    ),
+                  ),
+
+                  // Settings button (right)
+                  IconButton(
+                    icon: const Icon(Icons.settings_rounded, size: 26),
+                    color: isDark ? Colors.white54 : Colors.black45,
+                    onPressed: () => SettingsBottomSheet.show(
+                      context,
+                      settings: widget.settings,
+                      onSettingsChanged: widget.onSettingsChanged,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // ═══════════════════════════════════════
+            // HERO BOMB VISUAL (center, dominant)
+            // ═══════════════════════════════════════
+            Expanded(
+              flex: 5,
+              child: Center(
+                child: Container(
+                  width: 220,
+                  height: 220,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isDark
+                        ? const Color(0xFF1A1A1A)
+                        : const Color(0xFFE8E8E8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.neonOrange.withValues(alpha: 0.08),
+                        blurRadius: 60,
+                        spreadRadius: 10,
                       ),
-
-                      const SizedBox(height: 36),
-
-                      // --- Horizontal Pill Selection ---
-                      if (themeKeys.isNotEmpty) ...[
-                        Text(
-                          'CHOOSE YOUR PACK',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: secondaryText.withValues(alpha: 0.6),
-                            letterSpacing: 3,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Fixed-height horizontal scrolling pill list
-                        SizedBox(
-                          height: 44,
-                          child: ListView.builder(
-                            controller: _scrollController,
-                            scrollDirection: Axis.horizontal,
-                            itemCount: themeKeys.length,
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            itemBuilder: (context, index) {
-                              final key = themeKeys[index];
-                              final name = widget.themeNames[key] ?? key;
-                              final isSelected =
-                                  key == widget.settings.selectedThemeId;
-                              return _buildPill(
-                                key: key,
-                                name: name,
-                                isSelected: isSelected,
-                                isDark: isDark,
-                                secondaryText: secondaryText,
-                              );
-                            },
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // "See All Packs" → AllPacksScreen
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => AllPacksScreen(
-                                  themeNames: widget.themeNames,
-                                  themeTypes: widget.themeTypes,
-                                  selectedThemeId:
-                                      widget.settings.selectedThemeId,
-                                  onPackSelected: (selectedId) {
-                                    widget.onSettingsChanged(
-                                      widget.settings.copyWith(
-                                        selectedThemeId: selectedId,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'See All Packs',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: secondaryText,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
-                                color: secondaryText,
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-                      ] else
-                        const SizedBox(height: 80),
-
-                      // Start Button — most prominent element
-                      SizedBox(
-                        width: 220,
-                        height: 64,
-                        child: ElevatedButton(
-                          onPressed: widget.onStartGame,
-                          child: const Text('START GAME'),
-                        ),
-                      ),
-
-                      const SizedBox(height: 32),
                     ],
+                  ),
+                  child: const Center(
+                    child: Text('💣', style: TextStyle(fontSize: 80)),
                   ),
                 ),
               ),
             ),
 
-            // Settings gear — top right, highest Z-index
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                icon: const Icon(Icons.settings_rounded, size: 28),
-                color: isDark ? Colors.white70 : Colors.black54,
-                onPressed: () => SettingsBottomSheet.show(
-                  context,
-                  settings: widget.settings,
-                  onSettingsChanged: widget.onSettingsChanged,
+            // ═══════════════════════════════════════
+            // BOTTOM SECTION: Pills → See All → Start
+            // ═══════════════════════════════════════
+            if (themeKeys.isNotEmpty) ...[
+              // Guide text — onboarding hint
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'Choose dare packs:',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: secondaryText.withValues(alpha: 0.6),
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ),
+
+              // Horizontal scrolling pill list
+              SizedBox(
+                height: 44,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  scrollDirection: Axis.horizontal,
+                  itemCount: themeKeys.length,
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  itemBuilder: (context, index) {
+                    final key = themeKeys[index];
+                    final name = widget.themeNames[key] ?? key;
+                    final isSelected = key == widget.settings.selectedThemeId;
+                    return _buildPill(
+                      key: key,
+                      name: name,
+                      isSelected: isSelected,
+                      isDark: isDark,
+                      secondaryText: secondaryText,
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              // "See All Packs" → AllPacksScreen
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AllPacksScreen(
+                        themeNames: widget.themeNames,
+                        themeTypes: widget.themeTypes,
+                        selectedThemeId: widget.settings.selectedThemeId,
+                        onPackSelected: (selectedId) {
+                          widget.onSettingsChanged(
+                            widget.settings.copyWith(
+                              selectedThemeId: selectedId,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  );
+                },
+                child: Text(
+                  'SEE ALL PACKS →',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: secondaryText,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+            ] else
+              const SizedBox(height: 68),
+
+            // START GAME button — full width
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: SizedBox(
+                width: double.infinity,
+                height: 60,
+                child: ElevatedButton(
+                  onPressed: widget.onStartGame,
+                  child: const Text('START GAME'),
                 ),
               ),
             ),
 
-            // Info button — top left, balances settings gear
-            Positioned(
-              top: 8,
-              left: 8,
-              child: IconButton(
-                icon: const Icon(Icons.help_outline_rounded, size: 28),
-                color: isDark ? Colors.white70 : Colors.black54,
-                onPressed: () => _showHowToPlay(context, isDark),
-              ),
-            ),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
+
+  // ═══════════════════════════════════════════════════════
+  // BOTTOM SHEET: How to Play
+  // ═══════════════════════════════════════════════════════
 
   /// Shows the "How to Play" rules bottom sheet.
   void _showHowToPlay(BuildContext context, bool isDark) {
@@ -373,9 +376,9 @@ class _HomeScreenState extends State<HomeScreen> {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [AppTheme.neonRed, AppTheme.neonOrange],
             ),
           ),
@@ -410,6 +413,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
   }
+
+  // ═══════════════════════════════════════════════════════
+  // PILL BUILDER
+  // ═══════════════════════════════════════════════════════
 
   /// Builds a single pill chip for pack selection.
   ///

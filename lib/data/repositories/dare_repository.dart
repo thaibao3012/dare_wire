@@ -3,14 +3,15 @@ import 'dart:math';
 import 'package:flutter/services.dart' show rootBundle;
 import '../../domain/models/dare.dart';
 
-/// Loads and manages themed dare collections from assets/dares.json.
+/// Loads pack metadata from assets/packs/index.json and lazy-loads
+/// individual pack dare files on demand.
 ///
-/// Parses the nested JSON into a map keyed by themeId.
-/// Only dares from the active theme are served via getNextDare().
-/// Shuffles the active pool on load and reshuffles when exhausted
-/// (per spec: "loops, but reshuffled when looping").
+/// Architecture: Manifest Pattern
+///   - loadIndex()      → reads index.json → populates themeNames/Types
+///   - loadPackDares(id) → reads `<id>.json`  → populates _themes[id]
+///   - setActiveTheme()  → switches active pool (must load first)
 class DareRepository {
-  /// All themes: themeId → list of dares.
+  /// All themes: themeId → list of dares (populated lazily).
   final Map<String, List<Dare>> _themes = {};
 
   /// Theme display names: themeId → themeName.
@@ -18,6 +19,9 @@ class DareRepository {
 
   /// Theme types: themeId → type ("dare" or "category").
   final Map<String, String> _themeTypes = {};
+
+  /// Pack file paths: themeId → filename (e.g. "icebreaker.json").
+  final Map<String, String> _packFiles = {};
 
   /// The currently active dare pool (from the selected theme).
   List<Dare> _remainingDares = [];
@@ -28,34 +32,47 @@ class DareRepository {
   String _activeThemeId = '';
   final Random _random = Random();
 
-  /// Loads all dare themes from the bundled JSON asset.
-  Future<void> loadDares() async {
-    final jsonString = await rootBundle.loadString('assets/dares.json');
+  /// Loads pack metadata from the index manifest.
+  ///
+  /// This is lightweight — only reads themeId, themeName, type, and
+  /// the filename pointer. No dare content is loaded here.
+  Future<void> loadIndex() async {
+    final jsonString = await rootBundle.loadString('assets/packs/index.json');
     final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
 
-    _themes.clear();
     _themeNames.clear();
     _themeTypes.clear();
+    _packFiles.clear();
 
-    for (final themeJson in jsonList) {
-      final map = themeJson as Map<String, dynamic>;
+    for (final entry in jsonList) {
+      final map = entry as Map<String, dynamic>;
       final themeId = map['themeId'] as String;
-      final themeName = map['themeName'] as String;
-      final daresJson = map['dares'] as List<dynamic>;
+      _themeNames[themeId] = map['themeName'] as String;
+      _themeTypes[themeId] = (map['type'] as String?) ?? 'dare';
+      _packFiles[themeId] = map['file'] as String;
+    }
+  }
 
-      final themeType = (map['type'] as String?) ?? 'dare';
+  /// Lazy-loads the dare content for a specific pack.
+  ///
+  /// Reads `assets/packs/<filename>` and parses the JSON array into
+  /// [Dare] objects. Subsequent calls for the same themeId are no-ops
+  /// (cached in [_themes]).
+  Future<void> loadPackDares(String themeId) async {
+    // Already loaded — skip
+    if (_themes.containsKey(themeId)) return;
 
-      _themeNames[themeId] = themeName;
-      _themeTypes[themeId] = themeType;
-      _themes[themeId] = daresJson
-          .map((e) => Dare.fromJson(e as Map<String, dynamic>))
-          .toList();
+    final filename = _packFiles[themeId];
+    if (filename == null) {
+      throw ArgumentError('Unknown themeId: $themeId (not in index)');
     }
 
-    // Default to first theme
-    if (_themes.isNotEmpty) {
-      setActiveTheme(_themes.keys.first);
-    }
+    final jsonString = await rootBundle.loadString('assets/packs/$filename');
+    final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
+
+    _themes[themeId] = jsonList
+        .map((e) => Dare.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   /// Available theme IDs in load order.
@@ -68,11 +85,15 @@ class DareRepository {
   Map<String, String> get themeTypes => Map.unmodifiable(_themeTypes);
 
   /// Switches the active dare pool to the given [themeId].
+  ///
+  /// The pack must have been loaded via [loadPackDares] first.
   /// Reshuffles the pool on switch.
   void setActiveTheme(String themeId) {
     final dares = _themes[themeId];
     if (dares == null) {
-      throw ArgumentError('Unknown themeId: $themeId');
+      throw StateError(
+        'Pack "$themeId" not loaded. Call loadPackDares() first.',
+      );
     }
     _activeThemeId = themeId;
     _activeThemeDares = dares;

@@ -101,7 +101,7 @@ class _GameFlowState extends State<GameFlow> {
   }
 
   Future<void> _initializeApp() async {
-    await _dareRepository.loadDares();
+    await _dareRepository.loadIndex();
     await _avService.initialize();
 
     // Load persisted settings
@@ -144,7 +144,8 @@ class _GameFlowState extends State<GameFlow> {
     // Apply sensitivity to sensor thresholds before starting
     _sensorService.updateThresholds(settings.sensitivity);
 
-    // Set the active dare pack before starting
+    // Lazy-load the selected pack, then set it active
+    await _dareRepository.loadPackDares(settings.selectedThemeId);
     _dareRepository.setActiveTheme(settings.selectedThemeId);
 
     // Set the theme type for game rule enforcement (Rapid Fire lock)

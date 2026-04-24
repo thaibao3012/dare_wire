@@ -22,5 +22,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/dares.json
+    - assets/packs/
     - assets/audio/

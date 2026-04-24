@@ -385,6 +385,58 @@ description: "Task list for Sensor Bomb Game feature implementation"
 
 ---
 
+## Phase 26: HomeScreen Layout Refactor to Match Mockup [US21]
+
+**Goal**: Restructure the HomeScreen widget tree to match the attached mockup image. The new layout uses a **full-screen Column** instead of a centered ScrollView: app title moves to the top header row (between ❓ and ⚙️), a large bomb hero visual dominates the center (~40% height), pills + "See All" sit below, and a full-width "Start game" button anchors the bottom. **No changes** to state management, theme colors, or selection logic.
+
+### Implementation for User Story 21
+
+- [x] T105 [US21] Restructure the main body layout in `lib/presentation/home/home_screen.dart`: (1) Replace the `Stack` → `Center` → `SingleChildScrollView` → `Column` structure with a `Column` that uses `Expanded` for vertical distribution (no scrolling needed — content fills screen). (2) **Top header row** (height ~56): a `Padding(horizontal: 8)` → `Row(mainAxisAlignment: spaceBetween)` with: left = info `IconButton(Icons.help_outline_rounded)`, center = `ShaderMask` title "DAREWIRE" (neonRed→neonOrange gradient, fontSize 20, w900, letterSpacing 3), right = settings `IconButton(Icons.settings_rounded)`. Remove the old `Positioned` widgets for info/settings buttons (they're now in-flow in the Row). (3) **Hero bomb area** (Expanded, flex: 5): a `Center` child containing a `Container(width: 220, height: 220)` with `BoxDecoration(shape: circle, color: Color(0xFF1A1A1A), boxShadow: [subtle neonOrange glow])` and a centered `Text('💣', fontSize: 80)`. (4) **Bottom content area** (Expanded, flex: 3): a `Column(mainAxisAlignment: end)` containing: the pill `SizedBox(height: 44)` + `ListView.builder`, `SizedBox(height: 8)`, "XEM TẤT CẢ BỘ CÂU HỎI →" text button (uppercase, letterSpacing 1.5, fontSize 11, w600), `SizedBox(height: 16)`, full-width START button, `SizedBox(height: 24)`.
+- [x] T106 [US21] Update the START button in `lib/presentation/home/home_screen.dart`: (1) Change from `SizedBox(width: 220, height: 64)` to `Padding(horizontal: 24)` → `SizedBox(width: double.infinity, height: 60)`. (2) Change button text from 'START GAME' to 'BẮT ĐẦU'. (3) Keep all existing `ElevatedButton` styling from `AppTheme.primaryButton`. (4) Keep `onPressed: widget.onStartGame`.
+- [x] T107 [US21] Clean up removed elements in `lib/presentation/home/home_screen.dart`: (1) Remove the old subtitle text 'Handle with care... or don\'t.'. (2) Remove the 'CHOOSE YOUR PACK' label. (3) Remove the two `Positioned` widgets (info + settings) since they're now inline in the header Row. (4) Remove the `SizedBox(height: 48)` top spacer. (5) Update "See All Packs" TextButton text to "XEM TẤT CẢ BỘ CÂU HỎI →" with uppercase style and `letterSpacing: 1.5`.
+- [x] T108 [US21] Verify: `flutter analyze` zero issues, `dart format` clean. Functional test: layout matches mockup proportions — title in header, large bomb hero center, pills near bottom, full-width START GAME button.
+
+**Checkpoint**: HomeScreen layout matches the mockup — clean header, large bomb hero, pills + full-width start button at bottom.
+
+---
+
+## Phase 27: Guide Text Above Pill Selection [US22]
+
+**Goal**: Add a subtle Vietnamese guide text ("Vuốt để chọn chủ đề:") centered above the horizontal pill list to improve onboarding. Must be clean, low-opacity, and consistent with the minimalist aesthetic.
+
+### Implementation for User Story 22
+
+- [x] T109 [US22] Add guide text widget in `lib/presentation/home/home_screen.dart`: Inside the `if (themeKeys.isNotEmpty)` block, insert a `Text` widget directly BEFORE the `SizedBox(height: 44)` pill list. Content: `'Vuốt để chọn chủ đề:'`. Styling: `fontSize: 11`, `fontWeight: FontWeight.w500`, `color: secondaryText.withValues(alpha: 0.6)`, `letterSpacing: 1.0`. Wrap in a `Padding(bottom: 10)` for spacing. Ensure it is horizontally centered (default in Column).
+- [x] T110 [US22] Verify: `flutter analyze` zero issues, `dart format` clean.
+
+**Checkpoint**: Guide text is visible above pills, subtle and non-intrusive.
+
+---
+
+## Phase 28: Modular JSON Data Storage (Manifest Pattern) [US23]
+
+**Goal**: Replace the monolithic `assets/dares.json` with a modular manifest-based architecture. A lightweight `assets/packs/index.json` provides metadata for the HomeScreen (themeId, themeName, type, file). Individual pack files (`assets/packs/<themeId>.json`) contain only the dares array and are lazy-loaded when a game starts. This improves scalability and prepares for future OTA content updates.
+
+**Current data flow**: `dares.json` (full load) → `DareRepository.loadDares()` → `_themes`, `_themeNames`, `_themeTypes` → HomeScreen + GameController
+
+**Target data flow**: `index.json` (metadata only, loaded at init) → HomeScreen pills. Individual `<themeId>.json` (lazy-loaded on "Start Game") → GameController.
+
+### Implementation for User Story 23
+
+- [x] T111 [P] [US23] Create `assets/packs/index.json`: An array of pack metadata objects. Schema: `[{"themeId": "family_friendly", "themeName": "Family Friendly", "type": "dare", "file": "family_friendly.json"}, {"themeId": "icebreaker", "themeName": "Icebreaker", "type": "dare", "file": "icebreaker.json"}, {"themeId": "spicy", "themeName": "Spicy", "type": "dare", "file": "spicy.json"}, {"themeId": "rapid_fire_mix", "themeName": "Rapid Fire 🔥", "type": "category", "file": "rapid_fire_mix.json"}]`. Extract this data directly from the current `assets/dares.json` top-level fields.
+- [x] T112 [P] [US23] Create individual pack files from the current `assets/dares.json`: (1) `assets/packs/family_friendly.json` — extract the `dares` array from the "family_friendly" theme: `[{"id": 1, "dare": "..."}, ...]`. (2) `assets/packs/icebreaker.json` — same for "icebreaker". (3) `assets/packs/spicy.json` — same for "spicy". (4) `assets/packs/rapid_fire_mix.json` — same for "rapid_fire_mix". Each file contains ONLY the JSON array of dare objects (no wrapper).
+- [x] T113 [US23] Update `pubspec.yaml`: Replace `- assets/dares.json` with `- assets/packs/` in the `flutter.assets` section. Run `flutter pub get`.
+- [x] T114 [US23] Refactor `lib/data/repositories/dare_repository.dart` — Phase A (Index Loading): (1) Rename `loadDares()` to `loadIndex()`. (2) Change it to load `assets/packs/index.json` instead of `assets/dares.json`. (3) Parse only metadata: for each entry, store `_themeNames[themeId] = themeName`, `_themeTypes[themeId] = type`, and a NEW `_packFiles` map: `Map<String, String> _packFiles = {}` storing `_packFiles[themeId] = file`. (4) Do NOT load any dares data in this method — just metadata. (5) Remove the old `_themes` population logic from this method. (6) Keep `setActiveTheme` call at end but guard: only call if `_themes` has the key (it won't yet — handled in T115).
+- [x] T115 [US23] Refactor `lib/data/repositories/dare_repository.dart` — Phase B (Lazy Loading): (1) Add new async method `Future<void> loadPackDares(String themeId)` that: reads `assets/packs/${_packFiles[themeId]}` via rootBundle, parses the JSON array into `List<Dare>`, and stores in `_themes[themeId]`. (2) Update `setActiveTheme(String themeId)` to throw a clear error if `_themes[themeId]` is null (meaning pack wasn't loaded yet — caller must call `loadPackDares` first). (3) Remove `loadDares()` method entirely if still present (replaced by `loadIndex()` in T114).
+- [x] T116 [US23] Update `lib/main.dart` — Wire new loading flow: (1) In `_initializeApp()`: change `_dareRepository.loadDares()` → `_dareRepository.loadIndex()`. (2) In `_handleStartGame()`: BEFORE `_dareRepository.setActiveTheme(...)`, add `await _dareRepository.loadPackDares(settings.selectedThemeId)`. This triggers lazy loading of the specific pack file. (3) Ensure `_handleStartGame` is `async` (it already is). (4) No other changes needed — themeNames/themeTypes getters still work from index data.
+- [x] T117 [US23] Delete the old monolithic file `assets/dares.json`.
+- [x] T118 [US23] Verify: `flutter analyze` zero issues, `dart format` clean.
+- [x] T119 [US23] Functional test: (1) App starts — HomeScreen shows all 4 pack pills from index.json. (2) Tap "Start Game" — the correct pack file lazy-loads and game plays normally. (3) Switch packs and start again — different pack loads correctly. (4) Rapid Fire pack still locks dare swiping. (5) No regression in "See All Packs" screen.
+
+**Checkpoint**: Data layer is modular — index.json drives the UI, individual pack files lazy-load on demand. Old dares.json is deleted.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
