@@ -2,5 +2,5 @@
   {"themeId": "family_friendly", "themeName": "Gia Đình", "type": "dare", "file": "family_friendly.json"},
   {"themeId": "icebreaker", "themeName": "Phá Băng", "type": "dare", "file": "icebreaker.json"},
   {"themeId": "spicy", "themeName": "Nóng Bỏng", "type": "dare", "file": "spicy.json"},
-  {"themeId": "rapid_fire_mix", "themeName": "Nổ Não 🔥", "type": "category", "file": "rapid_fire_mix.json"}
+  {"themeId": "rapid_fire_mix", "themeName": "Nổ Não", "type": "category", "file": "rapid_fire_mix.json"}
 ]
