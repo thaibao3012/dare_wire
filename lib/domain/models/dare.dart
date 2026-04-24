@@ -1,4 +1,4 @@
-/// Represents a single micro-dare loaded from assets/dares.json.
+/// Represents a single micro-dare loaded from locale-specific pack files.
 class Dare {
   final int id;
   final String text;

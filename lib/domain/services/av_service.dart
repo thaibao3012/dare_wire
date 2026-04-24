@@ -42,7 +42,7 @@ class AvService {
   /// Duration in ms determines how long the vibration lasts.
   Future<void> vibrate({int durationMs = 50}) async {
     final hasVibrator = await Vibration.hasVibrator();
-    if (hasVibrator) {
+    if (hasVibrator == true) {
       await Vibration.vibrate(duration: durationMs);
     }
   }

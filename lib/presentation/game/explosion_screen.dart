@@ -76,7 +76,7 @@ class _ExplosionScreenState extends State<ExplosionScreen>
                   ).createShader(bounds),
                   child: Text(
                     'boom'.tr(),
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 56,
                       fontWeight: FontWeight.w900,
                       color: Colors.white,

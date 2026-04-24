@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ).createShader(bounds),
                     child: Text(
                       'app_title'.tr(),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,

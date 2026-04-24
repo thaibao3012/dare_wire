@@ -18,7 +18,7 @@ class SettingsModel {
   final double sensitivity;
 
   /// The active dare pack theme ID.
-  /// Must match a valid themeId from assets/dares.json.
+  /// Must match a valid themeId from assets/packs/{lang}/index.json.
   final String selectedThemeId;
 
   const SettingsModel({

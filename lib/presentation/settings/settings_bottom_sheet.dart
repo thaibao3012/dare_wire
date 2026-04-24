@@ -190,7 +190,11 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
           // --- Sensitivity Slider ---
           Row(
             children: [
-              Icon(Icons.vibration_rounded, color: AppTheme.neonRed, size: 22),
+              const Icon(
+                Icons.vibration_rounded,
+                color: AppTheme.neonRed,
+                size: 22,
+              ),
               const SizedBox(width: 12),
               Text(
                 'sensitivity'.tr(),
@@ -275,7 +279,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
 
     return Row(
       children: [
-        Icon(Icons.language_rounded, color: AppTheme.neonRed, size: 22),
+        const Icon(Icons.language_rounded, color: AppTheme.neonRed, size: 22),
         const SizedBox(width: 12),
         Text(
           'language'.tr(),
