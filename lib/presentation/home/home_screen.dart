@@ -5,16 +5,18 @@ import '../../domain/models/settings_model.dart';
 import '../settings/settings_bottom_sheet.dart';
 import 'all_packs_screen.dart';
 
-/// HomeScreen with layout matching the design mockup:
+/// HomeScreen with layout matching the redesign mockup:
 ///
 /// ┌──────────────────────────┐
-/// │ ❓    DAREWIRE    ⚙️     │  ← header row
-/// │                          │
-/// │      ● 💣 (hero) ●      │  ← Expanded (flex: 5)
-/// │                          │
-/// │  [pill] [pill] [pill] →  │  ← Expanded (flex: 3)
-/// │  XEM TẤT CẢ BỘ CÂU HỎI │
-/// │ ████ START GAME █████████│
+/// │       DAREWIRE           │  ← hero gradient title (pink→purple)
+/// │     💣 (heartbeat)       │  ← Expanded (flex: 3), purple glow
+/// │  ◆ CHOOSE DARE PACKS ◆  │
+/// │  ┌─────┐  ┌─────┐       │  ← 2×2 card grid
+/// │  └─────┘  └─────┘       │
+/// │  ┌─────┐  ┌─────┐       │
+/// │  └─────┘  └─────┘       │
+/// │    SEE ALL PACKS →      │
+/// │        (▶)              │  ← circular play button
 /// └──────────────────────────┘
 class HomeScreen extends StatefulWidget {
   final VoidCallback onStartGame;
@@ -44,11 +46,61 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
+
+  // Lub-dub heartbeat animation for the bomb hero
+  late final AnimationController _breathController;
+  late final Animation<double> _breathAnimation;
 
   /// Estimated width of each pill (padding + avg text + margin).
   static const double _estimatedPillWidth = 130.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _breathController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat();
+    _breathAnimation = TweenSequence<double>([
+      // Lub out
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.15,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 10,
+      ),
+      // Lub in
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.15,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 10,
+      ),
+      // Dub out
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.20,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 12,
+      ),
+      // Dub in
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.20,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 12,
+      ),
+      // Rest / pause
+      TweenSequenceItem(tween: ConstantTween(1.0), weight: 56),
+    ]).animate(_breathController);
+  }
 
   @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
@@ -79,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _breathController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -92,7 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final themeKeys = widget.themeNames.keys.toList();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: isDark
+          ? AppTheme.backgroundNavy
+          : Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -100,37 +155,41 @@ class _HomeScreenState extends State<HomeScreen> {
             // HEADER ROW: ❓  DAREWIRE  ⚙️
             // ═══════════════════════════════════════
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Info button (left)
+                  // Info button (left) — ghosted
                   IconButton(
-                    icon: const Icon(Icons.help_outline_rounded, size: 26),
-                    color: isDark ? Colors.white54 : Colors.black45,
+                    icon: const Icon(Icons.help_outline_rounded, size: 20),
+                    color: isDark ? Colors.white24 : Colors.black12,
                     onPressed: () => _showHowToPlay(context, isDark),
                   ),
 
-                  // App title — neon gradient (center)
+                  // App title — hero pink→purple→orange gradient
                   ShaderMask(
                     shaderCallback: (bounds) => const LinearGradient(
-                      colors: [AppTheme.neonRed, AppTheme.neonOrange],
+                      colors: [
+                        Color(0xFFFF4080),
+                        Color(0xFFAA44FF),
+                        AppTheme.neonOrange,
+                      ],
                     ).createShader(bounds),
                     child: Text(
                       'app_title'.tr(),
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 40,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
-                        letterSpacing: 3,
+                        letterSpacing: 4,
                       ),
                     ),
                   ),
 
                   // Settings button (right)
                   IconButton(
-                    icon: const Icon(Icons.settings_rounded, size: 26),
-                    color: isDark ? Colors.white54 : Colors.black45,
+                    icon: const Icon(Icons.settings_rounded, size: 20),
+                    color: isDark ? Colors.white24 : Colors.black12,
                     onPressed: () => SettingsBottomSheet.show(
                       context,
                       settings: widget.settings,
@@ -146,26 +205,31 @@ class _HomeScreenState extends State<HomeScreen> {
             // HERO BOMB VISUAL (center, dominant)
             // ═══════════════════════════════════════
             Expanded(
-              flex: 5,
+              flex: 3,
               child: Center(
-                child: Container(
-                  width: 220,
-                  height: 220,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isDark
-                        ? const Color(0xFF1A1A1A)
-                        : const Color(0xFFE8E8E8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.neonOrange.withValues(alpha: 0.08),
-                        blurRadius: 60,
-                        spreadRadius: 10,
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Text('💣', style: TextStyle(fontSize: 80)),
+                child: ScaleTransition(
+                  scale: _breathAnimation,
+                  child: Container(
+                    width: 220,
+                    height: 220,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark
+                          ? const Color(0xFF2A1F4E)
+                          : const Color(0xFFE8E8E8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFFAA44FF,
+                          ).withValues(alpha: 0.12),
+                          blurRadius: 50,
+                          spreadRadius: 8,
+                        ),
+                      ],
+                    ),
+                    child: const Center(
+                      child: Text('💣', style: TextStyle(fontSize: 80)),
+                    ),
                   ),
                 ),
               ),
@@ -175,40 +239,36 @@ class _HomeScreenState extends State<HomeScreen> {
             // BOTTOM SECTION: Pills → See All → Start
             // ═══════════════════════════════════════
             if (themeKeys.isNotEmpty) ...[
-              // Guide text — onboarding hint
+              // Section label — "◆ CHOOSE DARE PACKS ◆"
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
-                  'choose_packs'.tr(),
+                  '◆  ${"choose_packs".tr().toUpperCase()}  ◆',
                   style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: secondaryText.withValues(alpha: 0.6),
-                    letterSpacing: 1.0,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: secondaryText,
+                    letterSpacing: 2,
                   ),
                 ),
               ),
 
-              // Horizontal scrolling pill list
-              SizedBox(
-                height: 44,
-                child: ListView.builder(
-                  controller: _scrollController,
-                  scrollDirection: Axis.horizontal,
-                  itemCount: themeKeys.length,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  itemBuilder: (context, index) {
-                    final key = themeKeys[index];
+              // 2×2 Pack card grid
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: themeKeys.map((key) {
                     final name = widget.themeNames[key] ?? key;
                     final isSelected = key == widget.settings.selectedThemeId;
-                    return _buildPill(
+                    return _buildPackCard(
                       key: key,
                       name: name,
                       isSelected: isSelected,
                       isDark: isDark,
-                      secondaryText: secondaryText,
                     );
-                  },
+                  }).toList(),
                 ),
               ),
 
@@ -250,15 +310,27 @@ class _HomeScreenState extends State<HomeScreen> {
             ] else
               const SizedBox(height: 68),
 
-            // START GAME button — full width
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: SizedBox(
-                width: double.infinity,
-                height: 60,
-                child: ElevatedButton(
-                  onPressed: widget.onStartGame,
-                  child: Text('start_game'.tr()),
+            // START GAME — circular play button
+            GestureDetector(
+              onTap: widget.onStartGame,
+              child: Container(
+                width: 70,
+                height: 70,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.neonRed,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.neonRed.withValues(alpha: 0.5),
+                      blurRadius: 24,
+                      spreadRadius: 6,
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 36,
                 ),
               ),
             ),
@@ -418,20 +490,37 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ═══════════════════════════════════════════════════════
-  // PILL BUILDER
+  // PACK CARD BUILDER (2×2 grid)
   // ═══════════════════════════════════════════════════════
 
-  /// Builds a single pill chip for pack selection.
-  ///
-  /// Selected and unselected pills have IDENTICAL dimensions (padding,
-  /// margin, height). Only color, border, and font weight change.
-  Widget _buildPill({
+  /// Returns icon, accent color, and subtitle for each pack theme.
+  static const _packVisuals = <String, (IconData, Color, String)>{
+    'family_friendly': (Icons.people_outline, Color(0xFF4488FF), 'VIBE TỐT'),
+    'icebreaker': (Icons.local_bar_outlined, Color(0xFFAA44FF), 'PHÁ BĂNG'),
+    'spicy': (Icons.local_fire_department_outlined, Color(0xFFFF4444), 'NÓNG'),
+    'rapid_fire_mix': (Icons.timer_outlined, Color(0xFFFFCC00), 'RANDOM'),
+  };
+
+  /// Fallback visuals for unknown pack keys.
+  static const _defaultVisual = (
+    Icons.category_outlined,
+    Color(0xFF888888),
+    '',
+  );
+
+  /// Builds a single card in the 2×2 pack grid.
+  Widget _buildPackCard({
     required String key,
     required String name,
     required bool isSelected,
     required bool isDark,
-    required Color secondaryText,
   }) {
+    final visual = _packVisuals[key] ?? _defaultVisual;
+    final icon = visual.$1;
+    final accent = visual.$2;
+    final subtitle = visual.$3;
+    final cardWidth = (MediaQuery.of(context).size.width - 52) / 2;
+
     return GestureDetector(
       onTap: () {
         widget.onSettingsChanged(
@@ -441,26 +530,55 @@ class _HomeScreenState extends State<HomeScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        width: cardWidth,
+        height: 80,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: isSelected ? AppTheme.neonRed : Colors.transparent,
-          border: isSelected
-              ? Border.all(color: Colors.transparent)
-              : Border.all(color: secondaryText.withValues(alpha: 0.2)),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          name,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary),
-            letterSpacing: 0.3,
+          borderRadius: BorderRadius.circular(14),
+          color: isSelected
+              ? accent.withValues(alpha: 0.15)
+              : AppTheme.surfaceNavy,
+          border: Border.all(
+            color: accent.withValues(alpha: isSelected ? 0.8 : 0.3),
+            width: 1.5,
           ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: accent, size: 28),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name.toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: accent,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

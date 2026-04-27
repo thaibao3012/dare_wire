@@ -117,155 +117,184 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
           ),
           const SizedBox(height: 24),
 
-          // --- Dark Mode Toggle ---
-          _buildSwitchTile(
-            icon: Icons.dark_mode_rounded,
-            label: 'dark_mode'.tr(),
-            value: _current.isDarkMode,
-            textColor: textColor,
-            onChanged: (v) => _update(_current.copyWith(isDarkMode: v)),
-          ),
-
-          const SizedBox(height: 16),
-
-          // --- Random Time Toggle ---
-          _buildSwitchTile(
-            icon: Icons.timer_rounded,
-            label: 'random_time'.tr(),
-            value: _current.isRandomTime,
-            textColor: textColor,
-            onChanged: (v) => _update(_current.copyWith(isRandomTime: v)),
-          ),
-
-          // --- Fixed Time Slider (only if random is OFF) ---
-          if (!_current.isRandomTime) ...[
-            const SizedBox(height: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+          // --- Minimalist grouped settings card ---
+          Container(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Column(
               children: [
-                Text(
-                  '${_current.fixedTimeSeconds}s',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.neonOrange,
+                // --- Dark Mode Toggle ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: _buildSwitchTile(
+                    icon: Icons.dark_mode_rounded,
+                    label: 'dark_mode'.tr(),
+                    value: _current.isDarkMode,
+                    textColor: textColor,
+                    onChanged: (v) => _update(_current.copyWith(isDarkMode: v)),
                   ),
-                  textAlign: TextAlign.center,
+                ),
+
+                // --- Random Time Toggle ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: _buildSwitchTile(
+                    icon: Icons.timer_rounded,
+                    label: 'random_time'.tr(),
+                    value: _current.isRandomTime,
+                    textColor: textColor,
+                    onChanged: (v) =>
+                        _update(_current.copyWith(isRandomTime: v)),
+                  ),
+                ),
+
+                // --- Fixed Time Slider (only if random is OFF) ---
+                if (!_current.isRandomTime) ...[
+                  const SizedBox(height: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${_current.fixedTimeSeconds}s',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.neonOrange,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SliderTheme(
+                        data: _sliderTheme(context),
+                        child: Slider(
+                          value: _current.fixedTimeSeconds.toDouble(),
+                          min: 15,
+                          max: 300,
+                          divisions: 57,
+                          onChanged: (v) {
+                            _hapticTick();
+                            _update(
+                              _current.copyWith(fixedTimeSeconds: v.round()),
+                            );
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '15s',
+                              style: TextStyle(
+                                color: secondaryText,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              '300s',
+                              style: TextStyle(
+                                color: secondaryText,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+
+                // --- Sensitivity Slider ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.vibration_rounded,
+                        color: AppTheme.neonRed,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'sensitivity'.tr(),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {
+                          _hapticTick();
+                          _update(_current.copyWith(sensitivity: 50.0));
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.neonOrange,
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        child: Text('default_btn'.tr()),
+                      ),
+                    ],
+                  ),
                 ),
                 SliderTheme(
                   data: _sliderTheme(context),
                   child: Slider(
-                    value: _current.fixedTimeSeconds.toDouble(),
-                    min: 15,
-                    max: 300,
-                    divisions: 57, // (300-15)/5 = 57 steps of 5s
+                    value: _current.sensitivity,
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
                     onChanged: (v) {
                       _hapticTick();
-                      _update(_current.copyWith(fixedTimeSeconds: v.round()));
+                      _update(_current.copyWith(sensitivity: v));
                     },
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '15s',
+                        'hard'.tr(),
                         style: TextStyle(color: secondaryText, fontSize: 12),
                       ),
+                      Expanded(
+                        child: Text(
+                          '${_current.sensitivity.round()}',
+                          style: TextStyle(
+                            color: AppTheme.neonOrange,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                       Text(
-                        '300s',
+                        'sensitive'.tr(),
                         style: TextStyle(color: secondaryText, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ],
 
-          const SizedBox(height: 16),
-
-          // --- Sensitivity Slider ---
-          Row(
-            children: [
-              const Icon(
-                Icons.vibration_rounded,
-                color: AppTheme.neonRed,
-                size: 22,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'sensitivity'.tr(),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
-                ),
-              ),
-              const Spacer(),
-              // Default reset button
-              TextButton(
-                onPressed: () {
-                  _hapticTick();
-                  _update(_current.copyWith(sensitivity: 50.0));
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: AppTheme.neonOrange,
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                  ),
-                ),
-                child: Text('default_btn'.tr()),
-              ),
-            ],
-          ),
-          SliderTheme(
-            data: _sliderTheme(context),
-            child: Slider(
-              value: _current.sensitivity,
-              min: 0,
-              max: 100,
-              divisions: 20, // steps of 5
-              onChanged: (v) {
-                _hapticTick();
-                _update(_current.copyWith(sensitivity: v));
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              children: [
-                Text(
-                  'hard'.tr(),
-                  style: TextStyle(color: secondaryText, fontSize: 12),
-                ),
-                Expanded(
-                  child: Text(
-                    '${_current.sensitivity.round()}',
-                    style: TextStyle(
-                      color: AppTheme.neonOrange,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Text(
-                  'sensitive'.tr(),
-                  style: TextStyle(color: secondaryText, fontSize: 12),
+                // --- Language Switcher ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: _buildLanguageSwitcher(textColor, secondaryText),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-
-          // --- Language Switcher ---
-          _buildLanguageSwitcher(textColor, secondaryText),
 
           const SizedBox(height: 16),
         ],
@@ -281,38 +310,44 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
       children: [
         const Icon(Icons.language_rounded, color: AppTheme.neonRed, size: 22),
         const SizedBox(width: 12),
-        Text(
-          'language'.tr(),
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: textColor,
+        Expanded(
+          child: Text(
+            'language'.tr(),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
           ),
         ),
-        const Spacer(),
-        DropdownButton<Locale>(
-          value: currentLocale,
-          dropdownColor: _current.isDarkMode
-              ? AppTheme.surface
-              : AppTheme.lightSurface,
-          underline: const SizedBox.shrink(),
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.neonOrange,
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: DropdownButton<Locale>(
+              value: currentLocale,
+              dropdownColor: _current.isDarkMode
+                  ? AppTheme.surface
+                  : AppTheme.lightSurface,
+              underline: const SizedBox.shrink(),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.neonOrange,
+              ),
+              items: _localeOptions.map((opt) {
+                return DropdownMenuItem<Locale>(
+                  value: opt.locale,
+                  child: Text(opt.label),
+                );
+              }).toList(),
+              onChanged: (newLocale) {
+                if (newLocale != null && newLocale != currentLocale) {
+                  widget.onLocaleChanged?.call(newLocale);
+                  Navigator.pop(context);
+                }
+              },
+            ),
           ),
-          items: _localeOptions.map((opt) {
-            return DropdownMenuItem<Locale>(
-              value: opt.locale,
-              child: Text(opt.label),
-            );
-          }).toList(),
-          onChanged: (newLocale) {
-            if (newLocale != null && newLocale != currentLocale) {
-              widget.onLocaleChanged?.call(newLocale);
-              Navigator.pop(context); // Close the bottom sheet
-            }
-          },
         ),
       ],
     );

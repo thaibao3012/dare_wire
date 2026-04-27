@@ -12,6 +12,8 @@ class AppTheme {
   // --- Color Palette ---
   static const Color background = Color(0xFF0D0D0D);
   static const Color surface = Color(0xFF1A1A1A);
+  static const Color backgroundNavy = Color(0xFF0C0C1E);
+  static const Color surfaceNavy = Color(0xFF151530);
   static const Color neonRed = Color(0xFFFF4500);
   static const Color neonOrange = Color(0xFFFF8C00);
   static const Color explosionRed = Color(0xFFFF0000);
