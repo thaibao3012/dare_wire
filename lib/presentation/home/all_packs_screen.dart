@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/pack_visual_mapper.dart';
 
 /// Full-screen library of all dare packs, grouped by type.
 ///
@@ -10,6 +11,8 @@ import '../../core/theme/app_theme.dart';
 class AllPacksScreen extends StatelessWidget {
   final Map<String, String> themeNames;
   final Map<String, String> themeTypes;
+  final Map<String, String> themeIcons;
+  final Map<String, String> themeColors;
   final String selectedThemeId;
   final ValueChanged<String> onPackSelected;
 
@@ -17,25 +20,11 @@ class AllPacksScreen extends StatelessWidget {
     super.key,
     required this.themeNames,
     required this.themeTypes,
+    this.themeIcons = const {},
+    this.themeColors = const {},
     required this.selectedThemeId,
     required this.onPackSelected,
   });
-
-  // Mirror of pack visuals — keeps AllPacksScreen self-contained
-  static const Map<String, _PackColors> _packColors = {
-    'family_friendly': _PackColors(
-      colors: [Color(0xFF00C853), Color(0xFF69F0AE)],
-    ),
-    'icebreaker': _PackColors(colors: [Color(0xFF2979FF), Color(0xFF82B1FF)]),
-    'spicy': _PackColors(colors: [Color(0xFFFF3D00), Color(0xFFFF9E80)]),
-    'rapid_fire_mix': _PackColors(
-      colors: [Color(0xFF7C4DFF), Color(0xFF448AFF)],
-    ),
-  };
-
-  static const _defaultColors = _PackColors(
-    colors: [AppTheme.neonRed, AppTheme.neonOrange],
-  );
 
   /// Returns the localized tagline for a given theme key.
   static String _taglineFor(String key) {
@@ -171,7 +160,9 @@ class AllPacksScreen extends StatelessWidget {
     required Color subtextColor,
     required BuildContext context,
   }) {
-    final colors = _packColors[key] ?? _defaultColors;
+    final accent = PackVisualMapper.colorFromHex(
+      themeColors[key] ?? 'FF888888',
+    );
     final tagline = _taglineFor(key);
     final name = themeNames[key] ?? key;
     final isSelected = key == selectedThemeId;
@@ -194,10 +185,7 @@ class AllPacksScreen extends StatelessWidget {
                   ? Colors.white.withValues(alpha: isSelected ? 0.08 : 0.03)
                   : Colors.black.withValues(alpha: isSelected ? 0.06 : 0.02),
               border: isSelected
-                  ? Border.all(
-                      color: colors.colors.first.withValues(alpha: 0.5),
-                      width: 1.5,
-                    )
+                  ? Border.all(color: accent.withValues(alpha: 0.5), width: 1.5)
                   : null,
             ),
             child: Row(
@@ -230,11 +218,7 @@ class AllPacksScreen extends StatelessWidget {
 
                 // Selected checkmark
                 if (isSelected)
-                  Icon(
-                    Icons.check_circle_rounded,
-                    color: colors.colors.first,
-                    size: 22,
-                  ),
+                  Icon(Icons.check_circle_rounded, color: accent, size: 22),
               ],
             ),
           ),
@@ -242,10 +226,4 @@ class AllPacksScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PackColors {
-  final List<Color> colors;
-
-  const _PackColors({required this.colors});
 }

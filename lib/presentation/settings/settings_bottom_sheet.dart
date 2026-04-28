@@ -74,7 +74,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = _current.isDarkMode;
-    final bg = isDark ? AppTheme.surface : AppTheme.lightSurface;
+    final bg = isDark ? AppTheme.backgroundNavy : AppTheme.lightBackground;
     final textColor = isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary;
     final secondaryText = isDark
         ? AppTheme.textSecondary
@@ -121,7 +121,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
           Container(
             decoration: BoxDecoration(
               color: isDark
-                  ? Colors.white.withValues(alpha: 0.05)
+                  ? Colors.white.withValues(alpha: 0.08)
                   : Colors.black.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(24),
             ),
@@ -136,6 +136,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                     label: 'dark_mode'.tr(),
                     value: _current.isDarkMode,
                     textColor: textColor,
+                    secondaryText: secondaryText,
                     onChanged: (v) => _update(_current.copyWith(isDarkMode: v)),
                   ),
                 ),
@@ -148,6 +149,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                     label: 'random_time'.tr(),
                     value: _current.isRandomTime,
                     textColor: textColor,
+                    secondaryText: secondaryText,
                     onChanged: (v) =>
                         _update(_current.copyWith(isRandomTime: v)),
                   ),
@@ -326,9 +328,14 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
             child: DropdownButton<Locale>(
               value: currentLocale,
               dropdownColor: _current.isDarkMode
-                  ? AppTheme.surface
+                  ? AppTheme.surfaceNavy
                   : AppTheme.lightSurface,
               underline: const SizedBox.shrink(),
+              icon: const Icon(
+                Icons.arrow_drop_down,
+                color: AppTheme.neonOrange,
+              ),
+              iconEnabledColor: AppTheme.neonOrange,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -358,6 +365,7 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
     required String label,
     required bool value,
     required Color textColor,
+    required Color secondaryText,
     required ValueChanged<bool> onChanged,
   }) {
     return Row(
@@ -377,6 +385,9 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
         Switch(
           value: value,
           activeThumbColor: AppTheme.neonRed,
+          activeTrackColor: AppTheme.neonRed.withValues(alpha: 0.5),
+          inactiveThumbColor: secondaryText,
+          inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
           onChanged: onChanged,
         ),
       ],

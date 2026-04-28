@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/pack_visual_mapper.dart';
 import '../../domain/models/settings_model.dart';
 import '../settings/settings_bottom_sheet.dart';
 import 'all_packs_screen.dart';
@@ -29,6 +30,12 @@ class HomeScreen extends StatefulWidget {
   /// Theme types: themeId → "dare" or "category".
   final Map<String, String> themeTypes;
 
+  /// Pack icon names: themeId → icon identifier string.
+  final Map<String, String> themeIcons;
+
+  /// Pack accent colors: themeId → hex color string.
+  final Map<String, String> themeColors;
+
   /// Callback to change the app locale (from Settings).
   final ValueChanged<Locale>? onLocaleChanged;
 
@@ -39,6 +46,8 @@ class HomeScreen extends StatefulWidget {
     required this.onSettingsChanged,
     this.themeNames = const {},
     this.themeTypes = const {},
+    this.themeIcons = const {},
+    this.themeColors = const {},
     this.onLocaleChanged,
   });
 
@@ -97,10 +106,19 @@ class _HomeScreenState extends State<HomeScreen>
     ]).animate(_breathController);
   }
 
-  /// Promotes [packId] to index 0 of recentPacks (max 4) and selects it.
+  /// Selects [packId]. If already visible in the grid, only updates the
+  /// selection highlight without reordering. If new, inserts at index 0
+  /// and evicts the oldest to maintain exactly 4 items (LRU).
   void _selectAndPromote(String packId) {
+    if (widget.settings.recentPacks.contains(packId)) {
+      // Pack already visible — just highlight it, no reorder.
+      widget.onSettingsChanged(
+        widget.settings.copyWith(selectedThemeId: packId),
+      );
+      return;
+    }
+    // New pack — LRU insert at front, evict oldest.
     final current = List<String>.from(widget.settings.recentPacks);
-    current.remove(packId);
     current.insert(0, packId);
     final capped = current.take(4).toList();
     widget.onSettingsChanged(
@@ -270,6 +288,8 @@ class _HomeScreenState extends State<HomeScreen>
                       builder: (_) => AllPacksScreen(
                         themeNames: widget.themeNames,
                         themeTypes: widget.themeTypes,
+                        themeIcons: widget.themeIcons,
+                        themeColors: widget.themeColors,
                         selectedThemeId: widget.settings.selectedThemeId,
                         onPackSelected: (selectedId) {
                           _selectAndPromote(selectedId);
@@ -331,13 +351,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   /// Shows the "How to Play" rules bottom sheet.
   void _showHowToPlay(BuildContext context, bool isDark) {
-    final bgColor = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-    final textPrimary = isDark
-        ? AppTheme.textPrimary
-        : AppTheme.lightTextPrimary;
-    final textSecondary = isDark
-        ? AppTheme.textSecondary
-        : AppTheme.lightTextSecondary;
+    final bgColor = isDark ? AppTheme.backgroundNavy : AppTheme.lightBackground;
 
     showModalBottomSheet(
       context: context,
@@ -345,10 +359,18 @@ class _HomeScreenState extends State<HomeScreen>
       backgroundColor: Colors.transparent,
       builder: (context) {
         final bottomPad = MediaQuery.of(context).padding.bottom + 24;
+        final textPrimary = isDark
+            ? AppTheme.textPrimary
+            : AppTheme.lightTextPrimary;
+        final textSecondary = isDark
+            ? AppTheme.textSecondary
+            : AppTheme.lightTextSecondary;
         return Container(
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppTheme.radiusLarge),
+            ),
           ),
           padding: EdgeInsets.only(
             top: 12,
@@ -370,17 +392,17 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               const SizedBox(height: 20),
 
-              // Title
+              // Title — bold neon orange uppercase
               Text(
-                'how_to_play'.tr(),
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: textPrimary,
-                  letterSpacing: 0.5,
+                'how_to_play'.tr().toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppTheme.neonOrange,
+                  letterSpacing: 3,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 28),
 
               // Rule steps
               _buildRuleStep(
@@ -390,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen>
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 20),
               _buildRuleStep(
                 icon: Icons.record_voice_over,
                 title: 'rule2_title'.tr(),
@@ -398,7 +420,7 @@ class _HomeScreenState extends State<HomeScreen>
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 20),
               _buildRuleStep(
                 icon: Icons.vibration,
                 title: 'rule3_title'.tr(),
@@ -406,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen>
                 textPrimary: textPrimary,
                 textSecondary: textSecondary,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 20),
               _buildRuleStep(
                 icon: Icons.local_fire_department,
                 title: 'rule4_title'.tr(),
@@ -421,7 +443,6 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  /// Builds a single rule step row with icon, title, and description.
   Widget _buildRuleStep({
     required IconData icon,
     required String title,
@@ -432,15 +453,22 @@ class _HomeScreenState extends State<HomeScreen>
     return Row(
       children: [
         Container(
-          width: 40,
-          height: 40,
-          decoration: const BoxDecoration(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               colors: [AppTheme.neonRed, AppTheme.neonOrange],
             ),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.neonRed.withValues(alpha: 0.3),
+                blurRadius: 12,
+                spreadRadius: 1,
+              ),
+            ],
           ),
-          child: Icon(icon, color: Colors.white, size: 20),
+          child: Icon(icon, color: Colors.white, size: 24),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -450,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: textPrimary,
                 ),
@@ -459,7 +487,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 description,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w400,
                   color: textSecondary,
                   height: 1.3,
@@ -476,27 +504,23 @@ class _HomeScreenState extends State<HomeScreen>
   // PACK CARD BUILDER (2×2 grid)
   // ═══════════════════════════════════════════════════════
 
-  /// Returns icon and accent color for each pack theme.
-  static const _packVisuals = <String, (IconData, Color)>{
-    'family_friendly': (Icons.people_outline, Color(0xFF4488FF)),
-    'icebreaker': (Icons.local_bar_outlined, Color(0xFFAA44FF)),
-    'spicy': (Icons.local_fire_department_outlined, Color(0xFFFF4444)),
-    'rapid_fire_mix': (Icons.timer_outlined, Color(0xFFFFCC00)),
-  };
-
   /// Fallback visuals for unknown pack keys.
-  static const _defaultVisual = (Icons.category_outlined, Color(0xFF888888));
 
   /// Returns (icon, accentColor, localizedSubtitle) for a given pack key.
   (IconData, Color, String) _getPackVisuals(String key) {
-    final visual = _packVisuals[key] ?? _defaultVisual;
+    final icon = PackVisualMapper.iconFromName(
+      widget.themeIcons[key] ?? 'category',
+    );
+    final accent = PackVisualMapper.colorFromHex(
+      widget.themeColors[key] ?? 'FF888888',
+    );
     final subtitle = 'pack_subtitle_$key'.tr();
     // If key not found in translations, .tr() returns the key itself —
     // treat that as empty to avoid showing raw keys.
     final resolvedSubtitle = subtitle.startsWith('pack_subtitle_')
         ? ''
         : subtitle;
-    return (visual.$1, visual.$2, resolvedSubtitle);
+    return (icon, accent, resolvedSubtitle);
   }
 
   /// Builds a single card in the 2×2 pack grid.

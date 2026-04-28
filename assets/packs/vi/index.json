@@ -1,6 +1,6 @@
 [
-  {"themeId": "family_friendly", "themeName": "Gia Đình", "type": "dare", "file": "family_friendly.json"},
-  {"themeId": "icebreaker", "themeName": "Phá Băng", "type": "dare", "file": "icebreaker.json"},
-  {"themeId": "spicy", "themeName": "Nóng Bỏng", "type": "dare", "file": "spicy.json"},
-  {"themeId": "rapid_fire_mix", "themeName": "Nổ Não", "type": "category", "file": "rapid_fire_mix.json"}
+  {"themeId": "family_friendly", "themeName": "Gia Đình", "type": "dare", "file": "family_friendly.json", "iconName": "people_outline", "colorHex": "FF4488FF"},
+  {"themeId": "icebreaker", "themeName": "Phá Băng", "type": "dare", "file": "icebreaker.json", "iconName": "local_bar_outlined", "colorHex": "FFAA44FF"},
+  {"themeId": "spicy", "themeName": "Nóng Bỏng", "type": "dare", "file": "spicy.json", "iconName": "local_fire_department_outlined", "colorHex": "FFFF4444"},
+  {"themeId": "rapid_fire_mix", "themeName": "Nổ Não", "type": "category", "file": "rapid_fire_mix.json", "iconName": "timer_outlined", "colorHex": "FFFFCC00"}
 ]

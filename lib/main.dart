@@ -253,6 +253,8 @@ class _GameFlowState extends State<GameFlow> {
             onSettingsChanged: _handleSettingsChanged,
             themeNames: _dareRepository.themeNames,
             themeTypes: _dareRepository.themeTypes,
+            themeIcons: _dareRepository.themeIcons,
+            themeColors: _dareRepository.themeColors,
             onLocaleChanged: _handleLocaleChanged,
           ),
           _Screen.game => GameScreen(

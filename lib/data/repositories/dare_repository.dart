@@ -24,6 +24,12 @@ class DareRepository {
   /// Pack file paths: themeId → filename (e.g. "icebreaker.json").
   final Map<String, String> _packFiles = {};
 
+  /// Pack icon names: themeId → icon identifier (e.g. "local_fire_department_outlined").
+  final Map<String, String> _themeIcons = {};
+
+  /// Pack accent colors: themeId → hex string (e.g. "FFFF4444").
+  final Map<String, String> _themeColors = {};
+
   /// The currently active dare pool (from the selected theme).
   List<Dare> _remainingDares = [];
 
@@ -48,6 +54,8 @@ class DareRepository {
     _themeNames.clear();
     _themeTypes.clear();
     _packFiles.clear();
+    _themeIcons.clear();
+    _themeColors.clear();
     _remainingDares = [];
     _activeThemeDares = [];
     _activeThemeId = '';
@@ -70,6 +78,8 @@ class DareRepository {
     _themeNames.clear();
     _themeTypes.clear();
     _packFiles.clear();
+    _themeIcons.clear();
+    _themeColors.clear();
 
     for (final entry in jsonList) {
       final map = entry as Map<String, dynamic>;
@@ -77,6 +87,8 @@ class DareRepository {
       _themeNames[themeId] = map['themeName'] as String;
       _themeTypes[themeId] = (map['type'] as String?) ?? 'dare';
       _packFiles[themeId] = map['file'] as String;
+      _themeIcons[themeId] = (map['iconName'] as String?) ?? 'category';
+      _themeColors[themeId] = (map['colorHex'] as String?) ?? 'FF888888';
     }
   }
 
@@ -112,6 +124,12 @@ class DareRepository {
 
   /// Map of themeId → type ("dare" or "category").
   Map<String, String> get themeTypes => Map.unmodifiable(_themeTypes);
+
+  /// Map of themeId → icon name string.
+  Map<String, String> get themeIcons => Map.unmodifiable(_themeIcons);
+
+  /// Map of themeId → hex color string.
+  Map<String, String> get themeColors => Map.unmodifiable(_themeColors);
 
   /// Switches the active dare pool to the given [themeId].
   ///
