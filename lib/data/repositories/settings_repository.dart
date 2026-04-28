@@ -11,6 +11,7 @@ class LocalSettingsRepository {
   static const String _keyFixedTimeSeconds = 'settings_fixed_time_seconds';
   static const String _keySensitivity = 'settings_sensitivity';
   static const String _keySelectedThemeId = 'settings_selected_theme_id';
+  static const String _keyRecentPacks = 'settings_recent_packs';
 
   /// Loads settings from disk. Returns default SettingsModel on first run.
   Future<SettingsModel> loadSettings() async {
@@ -31,6 +32,9 @@ class LocalSettingsRepository {
       selectedThemeId:
           prefs.getString(_keySelectedThemeId) ??
           SettingsModel.defaults.selectedThemeId,
+      recentPacks:
+          prefs.getStringList(_keyRecentPacks) ??
+          SettingsModel.defaultRecentPacks,
     );
   }
 
@@ -43,5 +47,6 @@ class LocalSettingsRepository {
     await prefs.setInt(_keyFixedTimeSeconds, settings.fixedTimeSeconds);
     await prefs.setDouble(_keySensitivity, settings.sensitivity);
     await prefs.setString(_keySelectedThemeId, settings.selectedThemeId);
+    await prefs.setStringList(_keyRecentPacks, settings.recentPacks);
   }
 }

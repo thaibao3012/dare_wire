@@ -48,14 +48,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
-  final ScrollController _scrollController = ScrollController();
-
   // Lub-dub heartbeat animation for the bomb hero
   late final AnimationController _breathController;
   late final Animation<double> _breathAnimation;
-
-  /// Estimated width of each pill (padding + avg text + margin).
-  static const double _estimatedPillWidth = 130.0;
 
   @override
   void initState() {
@@ -102,37 +97,20 @@ class _HomeScreenState extends State<HomeScreen>
     ]).animate(_breathController);
   }
 
-  @override
-  void didUpdateWidget(covariant HomeScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.settings.selectedThemeId != oldWidget.settings.selectedThemeId) {
-      _scrollToSelectedPill();
-    }
-  }
-
-  /// Scrolls the horizontal list to make the selected pill visible.
-  void _scrollToSelectedPill() {
-    final keys = widget.themeNames.keys.toList();
-    final index = keys.indexOf(widget.settings.selectedThemeId);
-    if (index < 0) return;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) return;
-
-      final targetOffset = index * _estimatedPillWidth;
-      final maxScroll = _scrollController.position.maxScrollExtent;
-      _scrollController.animateTo(
-        targetOffset.clamp(0.0, maxScroll),
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    });
+  /// Promotes [packId] to index 0 of recentPacks (max 4) and selects it.
+  void _selectAndPromote(String packId) {
+    final current = List<String>.from(widget.settings.recentPacks);
+    current.remove(packId);
+    current.insert(0, packId);
+    final capped = current.take(4).toList();
+    widget.onSettingsChanged(
+      widget.settings.copyWith(selectedThemeId: packId, recentPacks: capped),
+    );
   }
 
   @override
   void dispose() {
     _breathController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -142,7 +120,9 @@ class _HomeScreenState extends State<HomeScreen>
     final secondaryText = isDark
         ? AppTheme.textSecondary
         : AppTheme.lightTextSecondary;
-    final themeKeys = widget.themeNames.keys.toList();
+    final recentKeys = widget.settings.recentPacks
+        .where((k) => widget.themeNames.containsKey(k))
+        .toList();
 
     return Scaffold(
       backgroundColor: isDark
@@ -159,11 +139,18 @@ class _HomeScreenState extends State<HomeScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Info button (left) — ghosted
-                  IconButton(
-                    icon: const Icon(Icons.help_outline_rounded, size: 20),
-                    color: isDark ? Colors.white24 : Colors.black12,
-                    onPressed: () => _showHowToPlay(context, isDark),
+                  // Logo (left) — custom app logo
+                  GestureDetector(
+                    onTap: () => _showHowToPlay(context, isDark),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/images/dare_app_logo.png',
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
 
                   // App title — hero pink→purple→orange gradient
@@ -212,23 +199,23 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Container(
                     width: 220,
                     height: 220,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isDark
-                          ? const Color(0xFF2A1F4E)
-                          : const Color(0xFFE8E8E8),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(
-                            0xFFAA44FF,
-                          ).withValues(alpha: 0.12),
+                          color: Color(0x1FAA44FF),
                           blurRadius: 50,
                           spreadRadius: 8,
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: Text('💣', style: TextStyle(fontSize: 80)),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/dare_app_icon.png',
+                        width: 220,
+                        height: 220,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
@@ -238,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen>
             // ═══════════════════════════════════════
             // BOTTOM SECTION: Pills → See All → Start
             // ═══════════════════════════════════════
-            if (themeKeys.isNotEmpty) ...[
+            if (recentKeys.isNotEmpty) ...[
               // Section label — "◆ CHOOSE DARE PACKS ◆"
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -253,13 +240,13 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
 
-              // 2×2 Pack card grid
+              // 2×2 Pack card grid (LRU recent 4)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Wrap(
                   spacing: 12,
                   runSpacing: 12,
-                  children: themeKeys.map((key) {
+                  children: recentKeys.map((key) {
                     final name = widget.themeNames[key] ?? key;
                     final isSelected = key == widget.settings.selectedThemeId;
                     return _buildPackCard(
@@ -285,11 +272,7 @@ class _HomeScreenState extends State<HomeScreen>
                         themeTypes: widget.themeTypes,
                         selectedThemeId: widget.settings.selectedThemeId,
                         onPackSelected: (selectedId) {
-                          widget.onSettingsChanged(
-                            widget.settings.copyWith(
-                              selectedThemeId: selectedId,
-                            ),
-                          );
+                          _selectAndPromote(selectedId);
                         },
                       ),
                     ),
@@ -493,20 +476,28 @@ class _HomeScreenState extends State<HomeScreen>
   // PACK CARD BUILDER (2×2 grid)
   // ═══════════════════════════════════════════════════════
 
-  /// Returns icon, accent color, and subtitle for each pack theme.
-  static const _packVisuals = <String, (IconData, Color, String)>{
-    'family_friendly': (Icons.people_outline, Color(0xFF4488FF), 'VIBE TỐT'),
-    'icebreaker': (Icons.local_bar_outlined, Color(0xFFAA44FF), 'PHÁ BĂNG'),
-    'spicy': (Icons.local_fire_department_outlined, Color(0xFFFF4444), 'NÓNG'),
-    'rapid_fire_mix': (Icons.timer_outlined, Color(0xFFFFCC00), 'RANDOM'),
+  /// Returns icon and accent color for each pack theme.
+  static const _packVisuals = <String, (IconData, Color)>{
+    'family_friendly': (Icons.people_outline, Color(0xFF4488FF)),
+    'icebreaker': (Icons.local_bar_outlined, Color(0xFFAA44FF)),
+    'spicy': (Icons.local_fire_department_outlined, Color(0xFFFF4444)),
+    'rapid_fire_mix': (Icons.timer_outlined, Color(0xFFFFCC00)),
   };
 
   /// Fallback visuals for unknown pack keys.
-  static const _defaultVisual = (
-    Icons.category_outlined,
-    Color(0xFF888888),
-    '',
-  );
+  static const _defaultVisual = (Icons.category_outlined, Color(0xFF888888));
+
+  /// Returns (icon, accentColor, localizedSubtitle) for a given pack key.
+  (IconData, Color, String) _getPackVisuals(String key) {
+    final visual = _packVisuals[key] ?? _defaultVisual;
+    final subtitle = 'pack_subtitle_$key'.tr();
+    // If key not found in translations, .tr() returns the key itself —
+    // treat that as empty to avoid showing raw keys.
+    final resolvedSubtitle = subtitle.startsWith('pack_subtitle_')
+        ? ''
+        : subtitle;
+    return (visual.$1, visual.$2, resolvedSubtitle);
+  }
 
   /// Builds a single card in the 2×2 pack grid.
   Widget _buildPackCard({
@@ -515,21 +506,12 @@ class _HomeScreenState extends State<HomeScreen>
     required bool isSelected,
     required bool isDark,
   }) {
-    final visual = _packVisuals[key] ?? _defaultVisual;
-    final icon = visual.$1;
-    final accent = visual.$2;
-    final subtitle = visual.$3;
+    final (icon, accent, subtitle) = _getPackVisuals(key);
     final cardWidth = (MediaQuery.of(context).size.width - 52) / 2;
 
     return GestureDetector(
-      onTap: () {
-        widget.onSettingsChanged(
-          widget.settings.copyWith(selectedThemeId: key),
-        );
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
+      onTap: () => _selectAndPromote(key),
+      child: Container(
         width: cardWidth,
         height: 80,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

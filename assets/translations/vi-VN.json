@@ -2,6 +2,7 @@
   "app_title": "DAREWIRE",
   "start_game": "BẮT ĐẦU",
   "choose_packs": "Vuốt để chọn chủ đề:",
+  "recent_packs": "GẦN ĐÂY",
   "see_all_packs": "XEM TẤT CẢ →",
   "settings": "CÀI ĐẶT",
   "dark_mode": "Chế Độ Tối",
@@ -31,5 +32,9 @@
   "tagline_spicy": "Nóng lên nào",
   "tagline_rapid_fire": "Kể càng nhiều càng tốt",
   "tagline_rapid_fire_mix": "Hỏi đáp chớp nhoáng",
-  "language": "Ngôn Ngữ"
+  "language": "Ngôn Ngữ",
+  "pack_subtitle_family_friendly": "VIBE TỐT",
+  "pack_subtitle_icebreaker": "PHÁ BĂNG",
+  "pack_subtitle_spicy": "NÓNG",
+  "pack_subtitle_rapid_fire_mix": "RANDOM"
 }

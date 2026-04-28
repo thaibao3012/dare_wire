@@ -2,6 +2,7 @@
   "app_title": "DAREWIRE",
   "start_game": "START GAME",
   "choose_packs": "Choose dare packs:",
+  "recent_packs": "RECENT",
   "see_all_packs": "SEE ALL PACKS →",
   "settings": "SETTINGS",
   "dark_mode": "Dark Mode",
@@ -31,5 +32,9 @@
   "tagline_spicy": "Turn up the heat",
   "tagline_rapid_fire": "List as many as you can",
   "tagline_rapid_fire_mix": "Lightning fast trivia",
-  "language": "Language"
+  "language": "Language",
+  "pack_subtitle_family_friendly": "GOOD VIBES",
+  "pack_subtitle_icebreaker": "BREAK THE ICE",
+  "pack_subtitle_spicy": "HOT",
+  "pack_subtitle_rapid_fire_mix": "RANDOM"
 }

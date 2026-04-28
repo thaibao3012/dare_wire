@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Immutable settings model for persisting user preferences.
 ///
 /// Follows Constitution's Architecture & State principle: lightweight
@@ -21,12 +23,25 @@ class SettingsModel {
   /// Must match a valid themeId from assets/packs/{lang}/index.json.
   final String selectedThemeId;
 
+  /// The 4 most recently used pack IDs, ordered newest-first.
+  /// Used to populate the horizontal pill list on the HomeScreen.
+  final List<String> recentPacks;
+
+  /// Default recent packs for first-run experience.
+  static const List<String> defaultRecentPacks = [
+    'family_friendly',
+    'icebreaker',
+    'spicy',
+    'rapid_fire_mix',
+  ];
+
   const SettingsModel({
     this.isDarkMode = true,
     this.isRandomTime = true,
     this.fixedTimeSeconds = 30,
     this.sensitivity = 50.0,
     this.selectedThemeId = 'family_friendly',
+    this.recentPacks = defaultRecentPacks,
   });
 
   /// Default settings for first-run experience.
@@ -39,6 +54,7 @@ class SettingsModel {
     int? fixedTimeSeconds,
     double? sensitivity,
     String? selectedThemeId,
+    List<String>? recentPacks,
   }) {
     return SettingsModel(
       isDarkMode: isDarkMode ?? this.isDarkMode,
@@ -46,6 +62,7 @@ class SettingsModel {
       fixedTimeSeconds: fixedTimeSeconds ?? this.fixedTimeSeconds,
       sensitivity: sensitivity ?? this.sensitivity,
       selectedThemeId: selectedThemeId ?? this.selectedThemeId,
+      recentPacks: recentPacks ?? this.recentPacks,
     );
   }
 
@@ -57,7 +74,8 @@ class SettingsModel {
           isRandomTime == other.isRandomTime &&
           fixedTimeSeconds == other.fixedTimeSeconds &&
           sensitivity == other.sensitivity &&
-          selectedThemeId == other.selectedThemeId;
+          selectedThemeId == other.selectedThemeId &&
+          listEquals(recentPacks, other.recentPacks);
 
   @override
   int get hashCode => Object.hash(
@@ -66,5 +84,6 @@ class SettingsModel {
     fixedTimeSeconds,
     sensitivity,
     selectedThemeId,
+    Object.hashAll(recentPacks),
   );
 }
