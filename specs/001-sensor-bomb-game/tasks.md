@@ -1,87 +1,70 @@
-# Tasks: Data-Driven Pack Icons & Colors
+# Tasks: Light Mode Dynamic Theming Audit
 
 **Feature**: `001-sensor-bomb-game` | **Generated**: 2026-04-28
 
-> **Goal**: Move hardcoded pack visuals (`_packVisuals` in HomeScreen, `_packColors` in AllPacksScreen) into `index.json` so adding a new pack only requires editing JSON — zero Dart changes.
+> **Goal**: Ensure every screen dynamically switches between Dark and Light mode by replacing hardcoded `AppTheme.*` / `Colors.*` references with `isDark` ternaries or `Theme.of(context)` lookups.
 
 ---
 
-## Phase 1: Foundational — Data Layer & Utility
+## Phase 1: Foundational — AppTheme Enhancement
 
-**Goal**: Extend the repository to parse `iconName` and `colorHex` from index.json, and create a mapper utility to convert string identifiers into Flutter objects.
+**Goal**: Ensure `AppTheme` has all needed light-mode counterparts so screens can reference them.
 
-- [x] T001 In `lib/data/repositories/dare_repository.dart`, add two new maps: `final Map<String, String> _themeIcons = {};` and `final Map<String, String> _themeColors = {};`. In `loadIndex()` (line 74–80), parse `iconName` and `colorHex` from each entry with fallbacks: `(map['iconName'] as String?) ?? 'category'` and `(map['colorHex'] as String?) ?? 'FF888888'`. Clear both maps in `loadIndex()` and `setLanguage()`. Add public getters: `Map<String, String> get themeIcons` and `Map<String, String> get themeColors`
-- [x] T002 [P] Create `lib/core/utils/pack_visual_mapper.dart` with a class `PackVisualMapper` containing: (1) `static Color colorFromHex(String hex)` that parses a hex string like `'FF4488FF'` into `Color(0xFF4488FF)` with fallback to grey `Color(0xFF888888)`, and (2) `static IconData iconFromName(String name)` with a `switch` mapping string names (`'people_outline'`, `'local_bar_outlined'`, `'local_fire_department_outlined'`, `'timer_outlined'`, `'category_outlined'`, `'quiz'`, `'music_note'`, `'sports_esports'`) to their `Icons.*` equivalents, defaulting to `Icons.category_outlined`
+- [x] T001 In `lib/core/theme/app_theme.dart`, verify that `lightBackground`, `lightSurface`, `lightTextPrimary`, `lightTextSecondary` exist (they do — lines 56–59). Add a new `static const Color lightSurfaceNavy = Color(0xFFE8E8F0);` (light equivalent of `surfaceNavy`) for card backgrounds that currently use `surfaceNavy` in light mode. Also add `static const Color lightExplosionBg = Color(0xFFFFF0F0);` for the explosion screen gradient center in light mode
 
-**Checkpoint**: Repository exposes `themeIcons` and `themeColors` maps. `PackVisualMapper` converts strings to Flutter `IconData` and `Color`.
-
----
-
-## Phase 2: User Story 1 — Refactor HomeScreen (Priority: P1) 🎯 MVP
-
-**Goal**: Remove `_packVisuals`, `_defaultVisual`, and `_getPackVisuals` from HomeScreen and replace with data-driven lookups.
-
-- [x] T003 [US1] In `lib/presentation/home/home_screen.dart`, add new widget parameter `final Map<String, String> themeIcons;` and `final Map<String, String> themeColors;` (with default `const {}`) to the `HomeScreen` class (lines 27–42). Pass these from `main.dart` (line 254): `themeIcons: _dareRepository.themeIcons, themeColors: _dareRepository.themeColors,`
-- [x] T004 [US1] In `lib/presentation/home/home_screen.dart`, REMOVE the `_packVisuals` static map (lines 489–494), the `_defaultVisual` constant (line 505), and the `_getPackVisuals` method (lines 507–517). Replace the call site in `_buildPackCard` (line 526: `final (icon, accent, subtitle) = _getPackVisuals(key);`) with three lines: `final icon = PackVisualMapper.iconFromName(widget.themeIcons[key] ?? 'category');`, `final accent = PackVisualMapper.colorFromHex(widget.themeColors[key] ?? 'FF888888');`, `final subtitle = 'pack_subtitle_$key'.tr();` followed by `final resolvedSubtitle = subtitle.startsWith('pack_subtitle_') ? '' : subtitle;`. Add import for `pack_visual_mapper.dart`
-
-**Checkpoint**: HomeScreen renders pack cards using data from the repository maps. No hardcoded visuals remain.
+**Checkpoint**: AppTheme has complete light-mode palette.
 
 ---
 
-## Phase 3: User Story 2 — Refactor AllPacksScreen (Priority: P2)
+## Phase 2: User Story 1 — GameScreen Dynamic Theming (Priority: P1) 🎯
 
-**Goal**: Remove `_packColors` and `_defaultColors` from AllPacksScreen and replace with data-driven lookups.
+**Goal**: Make the gameplay screen fully theme-aware.
 
-- [x] T005 [US2] In `lib/presentation/home/all_packs_screen.dart`, add new constructor parameters `final Map<String, String> themeIcons;` and `final Map<String, String> themeColors;` (with default `const {}`). REMOVE the `_packColors` static map (lines 25–34), the `_defaultColors` constant (lines 36–38), and the `_PackColors` class (lines 247–251). In `_buildPackTile` (line 174), replace `final colors = _packColors[key] ?? _defaultColors;` with `final accent = PackVisualMapper.colorFromHex(themeColors[key] ?? 'FF888888');`. Update the two usages of `colors.colors.first` (lines 198 and 235) to use `accent` directly. Add import for `pack_visual_mapper.dart`
-- [x] T006 [US2] In `lib/presentation/home/home_screen.dart`, update the `AllPacksScreen` navigation push (search for `AllPacksScreen(`) to pass `themeIcons: widget.themeIcons, themeColors: widget.themeColors,` alongside the existing `themeNames` and `themeTypes` parameters
+- [x] T002 [US1] In `lib/presentation/game/game_screen.dart` (line 91), replace `backgroundColor: AppTheme.background` with `backgroundColor: Theme.of(context).scaffoldBackgroundColor`
+- [x] T003 [US1] In `lib/presentation/game/game_screen.dart` (line 112–113), replace `color: AppTheme.textPrimary` with `color: Theme.of(context).colorScheme.onSurface` so the dare text becomes dark in light mode
+- [x] T004 [US1] In `lib/presentation/game/game_screen.dart` (lines 124–127), add `final isDark = Theme.of(context).brightness == Brightness.dark;` at the top of the `build` method, then replace `AppTheme.textSecondary` on line 127 with `isDark ? AppTheme.textSecondary : AppTheme.lightTextSecondary`
 
-**Checkpoint**: AllPacksScreen renders packs using data-driven colors. No hardcoded color maps remain.
+**Checkpoint**: Dare text and swipe hint dynamically switch to dark text on light backgrounds.
 
 ---
 
-## Phase 4: User Story 3 — Update JSON Data Files (Priority: P3)
+## Phase 3: User Story 2 — ExplosionScreen Dynamic Theming (Priority: P1)
 
-**Goal**: Add `iconName` and `colorHex` fields to all `index.json` files.
+**Goal**: Make the Game Over screen fully theme-aware.
 
-- [x] T007 [P] [US3] Update `assets/packs/en/index.json` to add `iconName` and `colorHex` fields: family_friendly → `"iconName": "people_outline", "colorHex": "FF4488FF"`, icebreaker → `"iconName": "local_bar_outlined", "colorHex": "FFAA44FF"`, spicy → `"iconName": "local_fire_department_outlined", "colorHex": "FFFF4444"`, rapid_fire_mix → `"iconName": "timer_outlined", "colorHex": "FFFFCC00"`
-- [x] T008 [P] [US3] Update `assets/packs/vi/index.json` with the same `iconName` and `colorHex` fields as T007 (identical values — visuals are language-independent)
+- [x] T005 [US2] In `lib/presentation/game/explosion_screen.dart`, add `final isDark = Theme.of(context).brightness == Brightness.dark;` at the top of the `build` method. Replace `backgroundColor: AppTheme.background` (line 57) with `backgroundColor: Theme.of(context).scaffoldBackgroundColor`. Update the `RadialGradient` colors (lines 63–66) to use `isDark ? const Color(0xFF4A0000) : AppTheme.lightExplosionBg` for center and `isDark ? AppTheme.background : AppTheme.lightBackground` for the outer edge
+- [x] T006 [US2] In `lib/presentation/game/explosion_screen.dart`, update the BOOM title's ShaderMask `color: Colors.white` (line 110) — this is fine for dark mode (white + shader), but in light mode use the same approach (ShaderMask always needs white as base). Keep it as-is. Instead update the subtitle `color: Colors.white.withValues(alpha: 0.85)` (line 122) to `isDark ? Colors.white.withValues(alpha: 0.85) : AppTheme.lightTextPrimary`
+- [x] T007 [US2] In `lib/presentation/game/explosion_screen.dart`, update the "Play Again" button's `foregroundColor: Colors.white` (line 137) — keep white since it's on a vibrant orange background (accent preservation). Update the "Home" button (lines 158–160): replace `BorderSide(color: Colors.white, width: 2)` with `BorderSide(color: isDark ? Colors.white : AppTheme.lightTextPrimary, width: 2)` and `foregroundColor` to `isDark ? Colors.white : AppTheme.lightTextPrimary`
 
-**Checkpoint**: Both JSON index files contain `iconName` and `colorHex`. The app renders identically to before the refactoring.
+**Checkpoint**: Explosion screen gradient, text, and buttons dynamically adapt to light mode.
+
+---
+
+## Phase 4: User Story 3 — HomeScreen Dynamic Theming (Priority: P2)
+
+**Goal**: Fix pack card backgrounds and text in light mode.
+
+- [x] T008 [US3] In `lib/presentation/home/home_screen.dart` (line 546), replace the pack card's unselected `color: AppTheme.surfaceNavy` with `isDark ? AppTheme.surfaceNavy : AppTheme.lightSurfaceNavy` so cards don't appear as dark navy blocks in light mode
+- [x] T009 [US3] In `lib/presentation/home/home_screen.dart` (line 566), replace the pack card name `color: Colors.white` with `isDark ? Colors.white : AppTheme.lightTextPrimary` so text is dark in light mode
+- [x] T010 [US3] In `lib/presentation/home/home_screen.dart` (line 335), the play button icon `color: Colors.white` is fine — it sits on a vibrant red accent background (accent preservation rule). SKIP — no change needed. In line 471, the HTP step icon `color: Colors.white` is also on a neon gradient background — SKIP. These are intentional white-on-accent.
+
+**Checkpoint**: Pack cards use light surfaces and dark text in light mode; accent-on-white icons preserved.
 
 ---
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [x] T009 Run `dart format lib/data/repositories/dare_repository.dart lib/core/utils/pack_visual_mapper.dart lib/presentation/home/home_screen.dart lib/presentation/home/all_packs_screen.dart lib/main.dart` and `flutter analyze --no-pub` to ensure zero warnings
+- [x] T011 Run `dart format lib/core/theme/app_theme.dart lib/presentation/game/game_screen.dart lib/presentation/game/explosion_screen.dart lib/presentation/home/home_screen.dart` and `flutter analyze --no-pub` to ensure zero warnings
 
 ---
 
 ## Dependencies
 
 ```
-T001 ─┐
-      ├──→ T003 → T004 ──→ T006 ──→ T009
-T002 ─┘                       ↑
-                    T005 ──────┘
-                    T007 (parallel)
-                    T008 (parallel)
+T001 → T002 → T003 → T004 (GameScreen)
+T001 → T005 → T006 → T007 (ExplosionScreen)
+T001 → T008 → T009 → T010 (HomeScreen)
+T002–T010 → T011
 ```
 
-**Total**: 9 tasks · 3 parallelizable
-
-## JSON Template (for reference)
-
-After refactoring, each entry in `index.json` will look like:
-
-```json
-{
-  "themeId": "spicy",
-  "themeName": "Spicy",
-  "type": "dare",
-  "file": "spicy.json",
-  "iconName": "local_fire_department_outlined",
-  "colorHex": "FFFF4444"
-}
-```
-
-To add a new pack, just add a new entry — no Dart code changes needed!
+**Total**: 11 tasks · T002/T005/T008 can run in parallel after T001

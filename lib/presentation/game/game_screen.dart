@@ -75,6 +75,7 @@ class GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final dare = widget.session.currentDare;
 
     return GestureDetector(
@@ -88,7 +89,7 @@ class GameScreenState extends State<GameScreen> {
               }
             },
       child: Scaffold(
-        backgroundColor: AppTheme.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Stack(
           children: [
             // Red flash overlay (driven by AV sync)
@@ -109,8 +110,8 @@ class GameScreenState extends State<GameScreen> {
                       Text(
                         dare?.text ?? '...',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
                           height: 1.4,
@@ -124,7 +125,9 @@ class GameScreenState extends State<GameScreen> {
                         style: TextStyle(
                           color: widget.isCategory
                               ? AppTheme.neonOrange
-                              : AppTheme.textSecondary,
+                              : isDark
+                              ? AppTheme.textSecondary
+                              : AppTheme.lightTextSecondary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 3,

@@ -57,6 +57,8 @@ class AppTheme {
   static const Color lightSurface = Colors.white;
   static const Color lightTextPrimary = Color(0xFF1A1A1A);
   static const Color lightTextSecondary = Color(0x80000000);
+  static const Color lightSurfaceNavy = Color(0xFFE8E8F0);
+  static const Color lightExplosionBg = Color(0xFFFFF0F0);
 
   /// Full ThemeData for light mode — preserves neon accents.
   static ThemeData get lightTheme => ThemeData.light().copyWith(

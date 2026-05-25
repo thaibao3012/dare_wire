@@ -218,6 +218,12 @@ class _GameFlowState extends State<GameFlow> {
     setState(() => _currentScreen = _Screen.home);
   }
 
+  void _handlePlayAgain() {
+    _sensorService.stopListening();
+    _controller.resetGame();
+    _handleStartGame();
+  }
+
   void _handleSettingsChanged(SettingsModel updated) {
     widget.settingsNotifier.value = updated;
     _settingsRepo.saveSettings(updated);
@@ -270,7 +276,10 @@ class _GameFlowState extends State<GameFlow> {
                     'dare') ==
                 'category',
           ),
-          _Screen.explosion => ExplosionScreen(onRestart: _handleRestart),
+          _Screen.explosion => ExplosionScreen(
+            onRestart: _handlePlayAgain,
+            onGoHome: _handleRestart,
+          ),
         };
       },
     );

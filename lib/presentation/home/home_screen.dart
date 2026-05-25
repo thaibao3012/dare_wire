@@ -543,7 +543,9 @@ class _HomeScreenState extends State<HomeScreen>
           borderRadius: BorderRadius.circular(14),
           color: isSelected
               ? accent.withValues(alpha: 0.15)
-              : AppTheme.surfaceNavy,
+              : isDark
+              ? AppTheme.surfaceNavy
+              : AppTheme.lightSurfaceNavy,
           border: Border.all(
             color: accent.withValues(alpha: isSelected ? 0.8 : 0.3),
             width: 1.5,
@@ -560,10 +562,10 @@ class _HomeScreenState extends State<HomeScreen>
                 children: [
                   Text(
                     name.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: isDark ? Colors.white : AppTheme.lightTextPrimary,
                       letterSpacing: 0.5,
                     ),
                     maxLines: 1,

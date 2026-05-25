@@ -249,6 +249,18 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                     ],
                   ),
                 ),
+                // Value display — centered above slider
+                Center(
+                  child: Text(
+                    '${_current.sensitivity.round()}',
+                    style: TextStyle(
+                      color: AppTheme.neonOrange,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
                 SliderTheme(
                   data: _sliderTheme(context),
                   child: Slider(
@@ -265,21 +277,11 @@ class _SettingsBottomSheetState extends State<SettingsBottomSheet> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         'hard'.tr(),
                         style: TextStyle(color: secondaryText, fontSize: 12),
-                      ),
-                      Expanded(
-                        child: Text(
-                          '${_current.sensitivity.round()}',
-                          style: TextStyle(
-                            color: AppTheme.neonOrange,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
                       ),
                       Text(
                         'sensitive'.tr(),
